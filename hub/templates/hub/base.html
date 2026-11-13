@@ -58,7 +58,7 @@
             </div>
             <a href="{% url 'hub:profile' %}">Profile yangu</a>
             <a href="{% url 'hub:my_resources' %}">Resources zangu</a>
-            <a href="{% url 'hub:unlock' %}">Hali ya kufungua</a>
+            <a href="{% url 'hub:unlock' %}">Kushare</a>
             {% if user.is_staff %}<a href="/admin/">Usimamizi</a>{% endif %}
             <a href="{{ legacy_system_url }}" target="_blank" rel="noopener">Mfumo mkuu ↗</a>
             <form method="post" action="{% url 'hub:logout' %}">{% csrf_token %}
@@ -90,7 +90,7 @@
         <a href="{% url 'hub:my_resources' %}">Maktaba yangu</a>
         <a href="{% url 'hub:resource_create' %}">Shiriki resource</a>
         <a href="{% url 'hub:profile' %}">Profile</a>
-        <a href="{% url 'hub:unlock' %}">Hali ya kufungua</a>
+        <a href="{% url 'hub:unlock' %}">Kushare</a>
         <form method="post" action="{% url 'hub:logout' %}">{% csrf_token %}<button type="submit">Toka</button></form>
       {% else %}
         <a href="{% url 'hub:login' %}">Ingia</a>
@@ -129,7 +129,7 @@
         <a href="{% url 'hub:dashboard' %}">Masomo</a>
         <a href="{% url 'hub:search' %}">Tafuta</a>
         <a href="{% url 'hub:resource_create' %}">Shiriki</a>
-        <a href="{% url 'hub:unlock' %}">Kanuni za kufungua</a>
+        <a href="{% url 'hub:unlock' %}">Kushare na walimu wengine</a>
       </div>
       <div>
         <h4>Walimu</h4>

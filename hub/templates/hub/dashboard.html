@@ -7,9 +7,9 @@
 <section class="dash-hero">
   <div class="shell dash-hero-inner">
     <div>
-      <span class="eyebrow eyebrow-light"><span class="live-dot"></span> Karibu tena</span>
-      <h1>Habari, {{ profile.full_name|default:user.email|truncatewords:2 }} 👋</h1>
-      <p>Chagua somo, shiriki resource, na fungua maktaba ya walimu wa Tanzania nzima.</p>
+      <span class="eyebrow eyebrow-light"><span class="live-dot"></span> Maktaba ya masomo yako</span>
+      <h1>Habari, {{ profile.full_name|default:user.email|truncatewords:2 }}</h1>
+      <p>{% if has_subject_focus %}Unaona papers na notes za {{ my_subjects|join:", " }} pekee — pamoja na walimu wanaoshare masomo hayo.{% else %}Chagua masomo yako kwenye profile ili maktaba ijipange kulingana na masomo unayofundisha.{% endif %}</p>
     </div>
     <div class="dash-hero-actions">
       <a class="btn btn-accent" href="{% url 'hub:resource_create' %}">
@@ -23,40 +23,16 @@
 
 <div class="shell dash-grid">
   <div class="dash-main">
-    {% if not is_unlocked %}
-    <section class="unlock-banner">
-      <div class="unlock-banner-head">
-        <div>
-          <span class="pill pill-amber">Hatua {{ my_share_count }} / {{ required_shares }}</span>
-          <h2>Fungua maktaba yote kwa kushare</h2>
-          <p>Umeshare <strong>{{ my_share_count }}</strong> kati ya <strong>{{ required_shares }}</strong> resources. Bado {{ shares_needed }} ili kuona papers na notes za walimu wengine.</p>
-        </div>
-        <span class="unlock-ring" style="--p: {{ unlock_percent }};">
-          <span>{{ unlock_percent }}%</span>
-        </span>
-      </div>
-      <div class="progress-track"><span style="width: {{ unlock_percent }}%;"></span></div>
-      <div class="unlock-banner-foot">
-        <div class="unlock-dots">
-          {% for i in "123"|make_list %}
-          <span class="unlock-dot {% if forloop.counter <= my_share_count %}is-done{% endif %}">{% if forloop.counter <= my_share_count %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
-          {% endfor %}
-        </div>
-        <a class="btn btn-primary" href="{% url 'hub:resource_create' %}">Shiriki sasa &nbsp;→</a>
-      </div>
-    </section>
-    {% else %}
     <section class="unlocked-banner">
       <span class="unlocked-icon">
         <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
       </span>
       <div>
-        <h2>Maktaba yote imefunguliwa! 🎉</h2>
-        <p>Umeshare resources {{ my_share_count }}. Sasa unaweza kuona na kupakua papers na notes zote za walimu wenzako.</p>
+        <h2>Maktaba iko wazi kwako</h2>
+        <p>Unaweza kuona na kupakua papers na notes zote za masomo yako. Kushare ni hiari — lakini kila resource unayoongeza inasaidia mwalimu mwenzako.</p>
       </div>
       <a class="btn btn-primary" href="{% url 'hub:search' %}">Chunguza maktaba →</a>
     </section>
-    {% endif %}
 
     <div class="stat-strip">
       <div class="stat-card">
@@ -86,10 +62,10 @@
     <section class="section-block">
       <div class="section-head section-head-compact">
         <div>
-          <span class="eyebrow">Masomo yote</span>
-          <h2>Chagua somo</h2>
+          <span class="eyebrow">{% if has_subject_focus %}Masomo yako{% else %}Masomo yote{% endif %}</span>
+          <h2>{% if has_subject_focus %}Endelea na somo lako{% else %}Chagua somo{% endif %}</h2>
         </div>
-        <span class="muted-note">{{ subjects|length }} masomo ya O-Level</span>
+        <span class="muted-note">{{ subjects|length }} masomo{% if has_subject_focus %} unayofundisha{% else %} ya O-Level{% endif %}</span>
       </div>
       <div class="subject-grid subject-grid-dash">
         {% for subject in subjects %}
@@ -98,11 +74,36 @@
       </div>
     </section>
 
+    {% if colleagues %}
+    <section class="section-block">
+      <div class="section-head section-head-compact">
+        <div>
+          <span class="eyebrow">Walimu wa masomo yako</span>
+          <h2>Wanaoshare masomo hayo</h2>
+        </div>
+        <a href="{% url 'hub:search' %}" class="link-arrow">Tafuta zaidi <span>→</span></a>
+      </div>
+      <div class="mini-table">
+        {% for colleague in colleagues %}
+        <div class="mini-table-row">
+          <span class="avatar avatar-sm">{{ colleague.initials }}</span>
+          <span class="mini-table-main">
+            <strong>{{ colleague.full_name }}</strong>
+            <small>{{ colleague.school_display }} • {{ colleague.location_display }}</small>
+          </span>
+          <span class="pill pill-slate">{{ colleague.subjects_taught.count }} masomo</span>
+          <span class="pill pill-green">{{ colleague.share_count }} resources</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
     <section class="section-block">
       <div class="section-head section-head-compact">
         <div>
           <span class="eyebrow">Mpya zaidi</span>
-          <h2>Kutoka kwa walimu wenzako</h2>
+          <h2>Papers na notes za sasa</h2>
         </div>
         <a href="{% url 'hub:search' %}" class="link-arrow">Zote <span>→</span></a>
       </div>
@@ -141,12 +142,12 @@
           <i>{% if my_share_count >= 1 %}✓{% else %}2{% endif %}</i>
           Share resource ya kwanza
         </span>
-        <span class="checklist-item {% if is_unlocked %}is-done{% endif %}">
-          <i>{% if is_unlocked %}✓{% else %}3{% endif %}</i>
-          Fungua maktaba ({{ my_share_count }}/{{ required_shares }})
+        <span class="checklist-item {% if my_share_count >= 1 %}is-done{% endif %}">
+          <i>{% if my_share_count >= 1 %}✓{% else %}3{% endif %}</i>
+          Shiriki resource (hiari)
         </span>
       </div>
-      <a class="btn btn-ghost btn-block" href="{% url 'hub:unlock' %}">Ona kanuni →</a>
+      <a class="btn btn-ghost btn-block" href="{% url 'hub:profile' %}">Hariri masomo yako →</a>
     </section>
 
     <section class="side-card side-card-dark">

@@ -49,9 +49,24 @@ def _profile_for(user):
 
 
 def _can_access(profile, resource):
+    """Maktaba ni huria kwa walimu walioingia; kushare si sharti."""
     if profile is None:
         return False
-    return resource.teacher_id == profile.pk or profile.is_unlocked
+    return resource.status != Resource.Status.HIDDEN or resource.teacher_id == profile.pk
+
+
+def _current_years():
+    span = max(1, int(getattr(settings, "CURRENT_YEARS", 2)))
+    year = timezone.now().year
+    return list(range(year, year - span, -1))
+
+
+def _current_resources(queryset):
+    """Chuja papers/notes za sasa (mwaka wa sasa na miaka iliyopita karibu)."""
+    years = _current_years()
+    return queryset.filter(
+        Q(year__in=years) | Q(year__isnull=True, created_at__year__gte=min(years))
+    )
 
 
 def landing(request):
@@ -87,7 +102,7 @@ def register(request):
         login(request, user)
         messages.success(
             request,
-            "Karibu WalimuShare TZ! Anza kushare notes au papers ili kufungua maktaba.",
+            "Karibu WalimuShare TZ! Maktaba yako ya masomo imefunguliwa — anza kuona notes na papers.",
         )
         return redirect("hub:dashboard")
     regions = Region.objects.all()
@@ -121,7 +136,9 @@ def logout_view(request):
 def dashboard(request):
     profile = _profile_for(request.user)
     my_resources = profile.resources.select_related("subject")
-    subjects = Subject.objects.filter(is_active=True).annotate(
+    my_subject_ids = list(profile.subjects_taught.values_list("pk", flat=True))
+
+    all_subjects = Subject.objects.filter(is_active=True).annotate(
         resource_count=Count("resources", filter=Q(resources__status=Resource.Status.PUBLISHED)),
         paper_count=Count(
             "resources",
@@ -138,26 +155,48 @@ def dashboard(request):
             ),
         ),
     )
-    recent = (
-        Resource.objects.filter(status=Resource.Status.PUBLISHED)
-        .select_related("subject", "teacher__region", "teacher__district", "teacher__school")
-        .order_by("-created_at")[:8]
+    # Mwalimu anaona masomo yake pekee; asiye na somo bado anaona yote.
+    subjects = (
+        all_subjects.filter(pk__in=my_subject_ids) if my_subject_ids else all_subjects
     )
+
+    published = Resource.objects.filter(status=Resource.Status.PUBLISHED)
+    if my_subject_ids:
+        published = published.filter(subject_id__in=my_subject_ids)
+
+    recent = (
+        _current_resources(published)
+        .select_related("subject", "teacher__region", "teacher__district", "teacher__school")
+        .order_by("-year", "-created_at")[:8]
+    )
+
+    colleagues = TeacherProfile.objects.none()
+    if my_subject_ids:
+        colleagues = (
+            TeacherProfile.objects.filter(subjects_taught__in=my_subject_ids)
+            .exclude(pk=profile.pk)
+            .annotate(share_count=Count("resources", filter=Q(resources__status=Resource.Status.PUBLISHED)))
+            .select_related("region", "district", "school")
+            .distinct()
+            .order_by("-share_count", "full_name")[:6]
+        )
+
     week_ago = timezone.now() - timedelta(days=7)
     context = {
         "profile": profile,
         "subjects": subjects,
+        "my_subjects": profile.subjects_taught.all(),
+        "has_subject_focus": bool(my_subject_ids),
+        "colleagues": colleagues,
         "recent": recent,
         "my_share_count": profile.approved_share_count,
         "shares_needed": profile.shares_needed,
         "unlock_percent": profile.unlock_percent,
         "is_unlocked": profile.is_unlocked,
         "my_resources": my_resources[:3],
-        "week_count": Resource.objects.filter(
-            status=Resource.Status.PUBLISHED, created_at__gte=week_ago
-        ).count(),
+        "week_count": _current_resources(published).filter(created_at__gte=week_ago).count(),
         "teachers_count": TeacherProfile.objects.count(),
-        "resources_count": Resource.objects.filter(status=Resource.Status.PUBLISHED).count(),
+        "resources_count": published.count(),
     }
     return render(request, "hub/dashboard.html", context)
 
@@ -172,17 +211,32 @@ def subject_detail(request, slug):
     total_count = base_resources.count()
     paper_count = base_resources.filter(kind=Resource.Kind.PAPER).count()
     notes_count = base_resources.filter(kind=Resource.Kind.NOTES).count()
+    current_count = _current_resources(base_resources).count()
+    years = list(
+        base_resources.exclude(year__isnull=True)
+        .values_list("year", flat=True)
+        .distinct()
+        .order_by("-year")
+    )
+
     resources = base_resources
     kind = request.GET.get("kind", "")
     form = request.GET.get("form", "")
     region = request.GET.get("region", "")
+    year = request.GET.get("year", "")
+    scope = request.GET.get("scope", "current")
     if kind in Resource.Kind.values:
         resources = resources.filter(kind=kind)
     if form in Resource.Form.values:
         resources = resources.filter(form=form)
     if region.isdigit():
         resources = resources.filter(teacher__region_id=region)
-    resources = resources.order_by("-created_at")
+    if year.isdigit():
+        resources = resources.filter(year=int(year))
+        scope = "all"
+    elif scope != "all":
+        resources = _current_resources(resources)
+    resources = resources.order_by("-year", "-created_at")
     paginator = Paginator(resources, 12)
     page = paginator.get_page(request.GET.get("page"))
     regions = Region.objects.filter(
@@ -197,10 +251,15 @@ def subject_detail(request, slug):
         "kind": kind,
         "form_filter": form,
         "region": region,
+        "year_filter": year,
+        "scope": scope,
+        "years": years,
+        "current_years": _current_years(),
         "regions": regions,
         "total_count": total_count,
         "paper_count": paper_count,
         "notes_count": notes_count,
+        "current_count": current_count,
     }
     return render(request, "hub/subject_detail.html", context)
 
@@ -327,16 +386,20 @@ def _stream_resource(request, resource, as_attachment=False):
 def resource_file(request, pk):
     resource = get_object_or_404(Resource, pk=pk)
     profile = _profile_for(request.user) if request.user.is_authenticated else None
+    if profile is None:
+        return redirect(f"{reverse('hub:login')}?next={request.path}")
     if not _can_access(profile, resource):
-        return redirect(f"{reverse('hub:unlock')}?next={request.path}")
+        raise Http404("Resource haipatikani.")
     return _stream_resource(request, resource, as_attachment=False)
 
 
 def resource_download(request, pk):
     resource = get_object_or_404(Resource, pk=pk)
     profile = _profile_for(request.user) if request.user.is_authenticated else None
+    if profile is None:
+        return redirect(f"{reverse('hub:login')}?next={request.path}")
     if not _can_access(profile, resource):
-        return redirect(f"{reverse('hub:unlock')}?next={request.path}")
+        raise Http404("Resource haipatikani.")
     Resource.objects.filter(pk=pk).update(download_count=resource.download_count + 1)
     DownloadLog.objects.create(resource=resource, profile=profile)
     return _stream_resource(request, resource, as_attachment=True)
@@ -345,8 +408,8 @@ def resource_download(request, pk):
 def scheme_pdf(request, pk):
     resource = get_object_or_404(Resource.objects.select_related("subject", "teacher"), pk=pk)
     profile = _profile_for(request.user) if request.user.is_authenticated else None
-    if not _can_access(profile, resource):
-        return redirect(f"{reverse('hub:unlock')}?next={request.path}")
+    if profile is None:
+        return redirect(f"{reverse('hub:login')}?next={request.path}")
     pdf = ai.render_scheme_pdf(resource)
     response = HttpResponse(pdf, content_type="application/pdf")
     safe = "".join(c if c.isalnum() or c in " -_" else "_" for c in resource.title)[:60]
@@ -357,8 +420,8 @@ def scheme_pdf(request, pk):
 def scheme_status(request, pk):
     resource = get_object_or_404(Resource, pk=pk)
     profile = _profile_for(request.user) if request.user.is_authenticated else None
-    if not _can_access(profile, resource):
-        return JsonResponse({"error": "locked"}, status=403)
+    if profile is None:
+        return JsonResponse({"error": "login_required"}, status=403)
     scheme = getattr(resource, "marking_scheme", None)
     if not scheme:
         return JsonResponse({"status": "none"})

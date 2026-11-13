@@ -33,17 +33,6 @@
 
 <section class="section">
   <div class="shell">
-    {% if user.is_authenticated and profile and not profile.is_unlocked %}
-    <div class="notice-banner">
-      <span class="notice-icon">🔒</span>
-      <div>
-        <strong>Bado hujafungua maktaba.</strong>
-        Umeshare {{ profile.approved_share_count }}/{{ required_shares }}. Share {{ profile.shares_needed }} zaidi ili kuona na kupakua resources za walimu wengine.
-      </div>
-      <a class="btn btn-primary btn-sm" href="{% url 'hub:resource_create' %}?subject={{ subject.slug }}">Shiriki sasa</a>
-    </div>
-    {% endif %}
-
     <div class="filter-bar">
       <div class="filter-tabs">
         <a href="?{% url_replace kind='' page=1 %}" class="filter-tab {% if not kind %}is-active{% endif %}">Zote <span>{{ total_count }}</span></a>
@@ -65,6 +54,16 @@
           </select>
         </label>
         <label>
+          <span>Mwaka</span>
+          <select name="year" class="field-input field-input-sm">
+            <option value="">Za sasa{% if current_years %} ({{ current_years|join:", " }}){% endif %}</option>
+            {% for y in years %}
+            <option value="{{ y }}" {% if year_filter == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+            <option value="all" {% if scope == 'all' and not year_filter %}selected{% endif %}>Miaka yote</option>
+          </select>
+        </label>
+        <label>
           <span>Mkoa</span>
           <select name="region" class="field-input field-input-sm">
             <option value="">Mikoa yote</option>
@@ -78,8 +77,8 @@
     </div>
 
     <div class="results-head">
-      <span><strong>{{ page_obj.paginator.count }}</strong> resources zimepatikana</span>
-      <span class="muted-note">Zimepangwa kwa mpya zaidi</span>
+      <span><strong>{{ page_obj.paginator.count }}</strong> resources zimepatikana{% if scope != 'all' and not year_filter %} za sasa{% endif %}</span>
+      <span class="muted-note">{{ current_count }} za sasa · zimepangwa kwa mwaka</span>
     </div>
 
     <div class="resource-grid">

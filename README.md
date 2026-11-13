@@ -4,12 +4,13 @@ Jukwaa huru la walimu wa O-Level Tanzania kushare notes na papers, kupata markin
 
 ## Features
 
-- Kadi za masomo 23 za O-Level zenye rangi, ikoni na tagline.
-- Kushare notes, papers, praktikali, vitabu na resources nyingine.
+- Maktaba huria: mwalimu anayejiunga huona na kupakua papers/notes zote za masomo yake — kushare ni hiari, si sharti.
+- Kila mwalimu huchagua masomo yake wakati wa kujisajili; dashibodi na maktaba hujipanga kulingana na masomo hayo.
+- Walimu wanaoshare masomo hayo wanaonekana kwenye dashibodi ili kuwezesha ushirikiano.
+- Mpangilio wa notes/papers kwa somo, form, mwaka, aina na mkoa; za mwaka wa sasa na miaka ya karibu huonekana kwanza.
 - Kila resource inaonyesha jina la mwalimu, shule, wilaya na mkoa.
-- Marking scheme ya AI huanza mara moja baada ya ku-upload paper.
-- OpenRouter kwanza, Gemini kama fallback, kisha offline scaffold.
-- Gating: mwalimu anahitaji shares 3 zilizochapishwa kufungua maktaba yote. Owner huona resource yake kila wakati.
+- Marking scheme hutayarishwa kiotomatiki baada ya ku-upload paper.
+- AI automation: `sync_library` huvuta papers/notes mpya kutoka mifumo mingine (JSON feeds) na kuziingiza kwenye maktaba.
 - Tafuta kwa jina, somo, mwalimu, shule, wilaya au mkoa.
 - Bridge ya `POST /api/bridge/teacher/` kwa mfumo uliopo wa `field_management`.
 - Regions 31, districts 199 na schools 21,465 zimehifadhiwa kupitia fixtures.
@@ -34,6 +35,7 @@ python3 manage.py migrate
 python3 manage.py import_geo
 python3 manage.py seed_subjects
 python3 manage.py seed_demo
+python3 manage.py sync_library --source https://example.org/feed.json --dry-run
 python3 manage.py runserver
 ```
 
@@ -48,19 +50,60 @@ Password zote ni `walimu123`:
 - `asha@walimushare.tz` — ameshare 2, maktaba imefungwa
 - `baraka@walimushare.tz` — ameshare 2, maktaba imefungwa
 
-## Sharing rule
+## Ufikiaji na mpangilio
 
-`WALIMU_REQUIRED_SHARES=3` kwa default. Resource inahesabiwa kama share ikiwa `status=published`. Mwalimu mwenye shares chini ya kiwango anaona metadata lakini hawezi kufungua faili au marking scheme ya walimu wengine. Owner huona kila kitu chake.
+`WALIMU_REQUIRED_SHARES=0` kwa default: maktaba ni huria kwa kila mwalimu aliyeingia. Weka namba zaidi ya 0 tu kama unataka kurejesha sharti la kushare (haipendekezi).
 
-## AI marking scheme
+- Mwalimu huchagua masomo yake wakati wa kujisajili (angalau somo moja).
+- Dashibodi huonyesha masomo hayo, papers/notes zake, na walimu wanaoshare masomo hayo.
+- `WALIMU_CURRENT_YEARS=2`: resources za mwaka wa sasa na mwaka mmoja uliopita ndizo huonekana kwa default; kichujio cha mwaka au `scope=all` hufungua miaka yote.
+- Resources hupangwa kwa mwaka kisha tarehe ya kuwekwa.
+
+## Marking scheme
 
 Baada ya ku-upload paper:
 
 1. `MarkingScheme` huundwa na status `pending`.
 2. Background thread huchukua maandishi kutoka PDF, DOCX, TXT au picha.
-3. AI hujaribu OpenRouter, kisha Gemini.
-4. Kama providers hazipatikani, offline scaffold huundwa ili mwalimu asiwe hajui la kufanya.
+3. Hujaribu OpenRouter, kisha Gemini.
+4. Kama providers hazipatikani, scheme ya awali huundwa ili mwalimu asiwe hajui la kufanya.
 5. UI hupoll `/resource/<pk>/scheme/status/` na ku-refresh ikikamilika.
+
+UI inaonyesha lugha rahisi kwa mwalimu, sio majina ya modeli au provider.
+
+## AI automation: kuvuta papers/notes kutoka mifumo mingine
+
+`sync_library` husoma JSON feed za vyanzo vilivyowekwa na kuingiza resources mpya kwenye maktaba. Ni idempotent — item yenye `source_name` + `id` ile ile hairudiwi.
+
+Feed format:
+
+```json
+{
+  "resources": [
+    {
+      "id": "necta-2026-chem-1",
+      "title": "Chemistry Paper 1 — 2026",
+      "subject": "Chemistry",
+      "kind": "paper",
+      "form": "4",
+      "year": 2026,
+      "exam_type": "necta",
+      "url": "https://example.org/files/chem-2026.pdf"
+    }
+  ]
+}
+```
+
+Endesha:
+
+```bash
+python3 manage.py sync_library --source https://example.org/feed.json --name NECTA --dry-run
+python3 manage.py sync_library            # inatumia WALIMU_INGEST_SOURCES
+python3 manage.py sync_library --all-years  # pamoja na papers za zamani
+```
+
+Kwenye Railway, endesha kama cron job au kwa mkono:
+`railway run python manage.py sync_library`. Weka vyanzo kwenye env `WALIMU_INGEST_SOURCES` (JSON list).
 
 Weka keys kwenye `.env`:
 
@@ -119,7 +162,7 @@ python3 manage.py check
 python3 manage.py test
 ```
 
-Tests cover landing/subject rendering, gating, locked downloads, notes/paper uploads, AI offline fallback, bridge sync and geo APIs.
+Tests cover open library access, subject-focused dashboard, current-year filtering, registration subject rules, notes/paper uploads, offline marking scheme fallback, automation ingestion (import + dedupe + year filter), bridge sync and geo APIs.
 
 ## Useful commands
 
@@ -138,8 +181,9 @@ hub/models.py           Region, District, School, Subject, TeacherProfile, Resou
 hub/views.py            Pages, gating, uploads, APIs, bridge
 hub/forms.py            Registration, profile and resource forms
 hub/ai.py               Text extraction, providers, offline fallback, PDF
+hub/ingestion.py        AI automation: kuvuta papers/notes kutoka feeds
 hub/templates/hub/      Swahili UI templates
 hub/static/hub/         CSS and JavaScript
-hub/management/commands import_geo, seed_subjects, seed_demo
+hub/management/commands import_geo, seed_subjects, seed_demo, sync_library
 data/                   Regions, districts and schools fixtures
 ```

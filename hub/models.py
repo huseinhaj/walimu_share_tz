@@ -5,6 +5,7 @@ from pathlib import Path
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
@@ -149,10 +150,15 @@ class TeacherProfile(models.Model):
 
     @property
     def shares_needed(self):
+        if settings.REQUIRED_SHARES <= 0:
+            return 0
         return max(0, settings.REQUIRED_SHARES - self.approved_share_count)
 
     @property
     def is_unlocked(self):
+        # Maktaba ni huria: kushare ni hiari, si sharti la kuona papers na notes.
+        if settings.REQUIRED_SHARES <= 0:
+            return True
         return self.approved_share_count >= settings.REQUIRED_SHARES
 
     @property
@@ -162,7 +168,7 @@ class TeacherProfile(models.Model):
         return min(100, round(self.approved_share_count * 100 / settings.REQUIRED_SHARES))
 
     def can_view(self, resource):
-        return resource.teacher_id == self.pk or self.is_unlocked
+        return True
 
 
 class Resource(models.Model):
@@ -219,14 +225,26 @@ class Resource(models.Model):
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PUBLISHED)
     download_count = models.PositiveIntegerField(default=0)
     view_count = models.PositiveIntegerField(default=0)
+    # Chimbuko la resource zilizoingizwa kiotomatiki kutoka mifumo mingine.
+    source_name = models.CharField(max_length=80, blank=True, default="", db_index=True)
+    source_url = models.URLField(max_length=500, blank=True, default="")
+    external_id = models.CharField(max_length=160, blank=True, default="", db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["-year", "-created_at"]
         indexes = [
             models.Index(fields=["subject", "kind", "status"]),
             models.Index(fields=["created_at"]),
+            models.Index(fields=["year"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source_name", "external_id"],
+                condition=~models.Q(external_id=""),
+                name="unique_external_resource_per_source",
+            )
         ]
 
     def __str__(self):
@@ -277,6 +295,16 @@ class Resource(models.Model):
         if not profile or not getattr(profile, "pk", None):
             return True
         return not profile.can_view(self)
+
+    @property
+    def effective_year(self):
+        return self.year or timezone.localdate(self.created_at).year
+
+    @property
+    def is_current(self):
+        """Resource ya sasa: mwaka wake uko ndani ya kipindi kilichowekwa."""
+        span = max(1, int(getattr(settings, "CURRENT_YEARS", 2)))
+        return self.effective_year >= timezone.now().year - (span - 1)
 
     def marking_scheme_status(self):
         scheme = getattr(self, "marking_scheme", None)

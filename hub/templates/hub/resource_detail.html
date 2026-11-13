@@ -5,61 +5,20 @@
 
 {% block content %}
 {% if not allowed %}
-<section class="section locked-section">
+<section class="section">
   <div class="shell">
     <nav class="breadcrumb" aria-label="Njia">
-      <a href="{% url 'hub:dashboard' %}">Dashibodi</a><span>/</span>
+      <a href="{% url 'hub:landing' %}">Nyumbani</a><span>/</span>
       <a href="{% url 'hub:subject_detail' resource.subject.slug %}">{{ resource.subject.name }}</a><span>/</span>
-      <strong>Resource imefungwa</strong>
+      <strong>{{ resource.title|truncatechars:60 }}</strong>
     </nav>
-
-    <div class="locked-panel" style="--c: {{ resource.subject.color }}; --soft: {{ resource.subject.color_soft }};">
-      <div class="locked-preview">
-        <span class="locked-preview-icon">{% subject_icon resource.subject.icon %}</span>
-        <span class="locked-blur-line"></span>
-        <span class="locked-blur-line"></span>
-        <span class="locked-blur-line short"></span>
-        <div class="locked-badge">
-          <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          Imefungwa
-        </div>
-      </div>
-      <div class="locked-copy">
-        <span class="res-subject">
-          <span class="res-subject-icon">{% subject_icon resource.subject.icon %}</span>
-          {{ resource.subject.name }} • {{ resource.form_label }}
-        </span>
-        <h1>{{ resource.title }}</h1>
-        <p>{{ resource.description|default:"Resource hii imesharewa na mwalimu mwenzako. Shiriki resources zako kufungua." }}</p>
-
-        <div class="locked-teacher">
-          <span class="avatar">{{ resource.teacher.initials }}</span>
-          <div>
-            <strong>{{ resource.teacher.full_name }}</strong>
-            <small>{{ resource.teacher.school_display }}</small>
-            <small>{{ resource.teacher.district_display }} • {{ resource.teacher.region_display }}</small>
-          </div>
-          <span class="badge badge-{{ resource.kind }}">{{ resource.kind_label }}</span>
-        </div>
-
-        {% if user.is_authenticated and profile %}
-        <div class="locked-progress">
-          <div class="progress-label">
-            <span>Shares zako: <strong>{{ profile.approved_share_count }}/{{ required_shares }}</strong></span>
-            <span>Bado <strong>{{ shares_needed }}</strong></span>
-          </div>
-          <div class="progress-track progress-track-light"><span style="width: {{ profile.unlock_percent }}%;"></span></div>
-        </div>
-        <div class="locked-actions">
-          <a class="btn btn-primary btn-lg" href="{% url 'hub:resource_create' %}?subject={{ resource.subject.slug }}">Shiriki resource yako</a>
-          <a class="btn btn-ghost btn-lg" href="{% url 'hub:unlock' %}">Nini kinafungua maktaba?</a>
-        </div>
-        {% else %}
-        <div class="locked-actions">
-          <a class="btn btn-primary btn-lg" href="{% url 'hub:register' %}">Jiunge bure kufungua</a>
-          <a class="btn btn-ghost btn-lg" href="{% url 'hub:login' %}?next={{ request.path|urlencode }}">Nina akaunti</a>
-        </div>
-        {% endif %}
+    <div class="empty-panel" style="--c: {{ resource.subject.color }}; --soft: {{ resource.subject.color_soft }};">
+      <span class="empty-icon">{% subject_icon resource.subject.icon %}</span>
+      <h2>Ingia ili kuona resource hii</h2>
+      <p>Maktaba ya WalimuShare TZ iko wazi kwa walimu wote walioingia — hakuna sharti la kushare kwanza.</p>
+      <div class="locked-actions">
+        <a class="btn btn-primary btn-lg" href="{% url 'hub:login' %}?next={{ request.path|urlencode }}">Ingia</a>
+        <a class="btn btn-ghost btn-lg" href="{% url 'hub:register' %}">Jiunge bure</a>
       </div>
     </div>
   </div>
@@ -79,7 +38,8 @@
           <span class="pill pill-slate">{{ resource.form_label }}</span>
           {% if resource.year %}<span class="pill pill-slate">{{ resource.year }}</span>{% endif %}
           {% if resource.exam_type %}<span class="pill pill-slate">{{ resource.get_exam_type_display }}</span>{% endif %}
-          {% if resource.marking_scheme and resource.marking_scheme.is_ready %}<span class="pill pill-green">✦ AI Scheme tayari</span>{% endif %}
+          {% if resource.source_name %}<span class="pill pill-slate">Maktaba</span>{% endif %}
+          {% if resource.marking_scheme and resource.marking_scheme.is_ready %}<span class="pill pill-green">✓ Marking scheme tayari</span>{% endif %}
         </div>
         <h1>{{ resource.title }}</h1>
         <div class="resource-head-meta">
@@ -145,8 +105,8 @@
         <div class="scheme-head">
           <span class="scheme-ai">✦</span>
           <div>
-            <span class="scheme-eyebrow">AI Marking Scheme</span>
-            <h2>Marking scheme ya paper hii</h2>
+            <span class="scheme-eyebrow">Marking scheme</span>
+            <h2>Majibu na mgawanyo wa alama</h2>
           </div>
           <span class="pill {% if scheme.is_ready %}pill-green{% elif scheme.status == 'failed' %}pill-red{% else %}pill-amber{% endif %}" data-scheme-badge>
             {% if scheme %}{{ scheme.get_status_display }}{% else %}Bado haijatengenezwa{% endif %}
@@ -159,8 +119,7 @@
         </div>
         <div class="scheme-foot">
           <span class="muted-note">
-            {% if scheme.method == 'demo' %}Mfano wa scheme{% elif scheme.method == 'offline' %}Ramani ya awali (AI haikufikiwa){% else %}Imetengenezwa na AI{% endif %}
-            {% if scheme.model_used %} • {{ scheme.model_used }}{% endif %}
+            Imetayarishwa kiotomatiki
             {% if scheme.generated_at %} • {{ scheme.generated_at|date:"d/m/Y H:i" }}{% endif %}
           </span>
           <div class="scheme-actions">
@@ -174,8 +133,8 @@
         <div class="scheme-state scheme-state-error">
           <span class="state-icon">!</span>
           <div>
-            <h3>AI haikuweza kutengeneza scheme</h3>
-            <p>{{ scheme.error|default:"Faili hili linaweza kuwa scanned image. Tumia PDF yenye maandishi au DOCX." }}</p>
+            <h3>Marking scheme haikuweza kutayarishwa</h3>
+            <p>Faili hili linaweza kuwa picha iliyopigwa scan. Tumia PDF yenye maandishi au DOCX, kisha jaribu tena.</p>
             {% if is_owner %}<button class="btn btn-primary btn-sm" type="button" data-scheme-regenerate>Jaribu tena</button>{% endif %}
           </div>
         </div>
@@ -183,8 +142,8 @@
         <div class="scheme-state" data-scheme-loading>
           <span class="spinner"></span>
           <div>
-            <h3>AI inatengeneza marking scheme...</h3>
-            <p>Inasoma maswali, inagawanya alama na kuandaa majibu. Ukurasa utajisasa yenyewe.</p>
+            <h3>Marking scheme inatayarishwa...</h3>
+            <p>Maswali yanasomwa, alama zinagawanywa na majibu yanaandaliwa. Ukurasa utajisasa yenyewe.</p>
             {% if is_owner %}<button class="btn btn-ghost btn-sm" type="button" data-scheme-regenerate>Anzisha upya</button>{% endif %}
           </div>
         </div>
@@ -193,8 +152,8 @@
           <span class="scheme-ai">✦</span>
           <div>
             <h3>Marking scheme bado haijatengenezwa</h3>
-            <p>Paper hii haikuwa na scheme wakati iliposharewa. Owner anaweza kuanzisha AI sasa.</p>
-            {% if is_owner %}<button class="btn btn-primary btn-sm" type="button" data-scheme-regenerate>Tengeneza na AI</button>{% endif %}
+            <p>Paper hii haikuwa na scheme wakati iliposharewa. Mmiliki anaweza kuitengeneza sasa.</p>
+            {% if is_owner %}<button class="btn btn-primary btn-sm" type="button" data-scheme-regenerate>Tengeneza marking scheme</button>{% endif %}
           </div>
         </div>
         {% endif %}

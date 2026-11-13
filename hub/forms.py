@@ -85,7 +85,8 @@ class RegistrationForm(forms.Form):
         label="Masomo unayofundisha",
         queryset=Subject.objects.filter(is_active=True),
         widget=forms.CheckboxSelectMultiple(attrs={"class": "subject-checks"}),
-        required=False,
+        required=True,
+        help_text="Chagua angalau somo moja. Utaona notes na papers za masomo yako pekee.",
     )
     password1 = forms.CharField(
         label="Nenosiri",
@@ -127,6 +128,12 @@ class RegistrationForm(forms.Form):
 
     def clean_school_name(self):
         return self.cleaned_data["school_name"].strip()
+
+    def clean_subjects(self):
+        subjects = self.cleaned_data.get("subjects")
+        if not subjects:
+            raise forms.ValidationError("Chagua angalau somo moja unalofundisha.")
+        return subjects
 
     def clean(self):
         cleaned = super().clean()

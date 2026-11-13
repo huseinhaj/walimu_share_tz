@@ -155,7 +155,11 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 # ---------------------------------------------------------------------------
 # WalimuShare rules
 # ---------------------------------------------------------------------------
-REQUIRED_SHARES = int(os.environ.get("WALIMU_REQUIRED_SHARES", "3"))
+# Maktaba ni huria: 0 inamaanisha mwalimu hahitaji kushare ili kuona na kupakua.
+REQUIRED_SHARES = int(os.environ.get("WALIMU_REQUIRED_SHARES", "0"))
+# Papers/notes za miaka hii (pamoja na mwaka wa sasa) ndizo zinaonekana kwa default.
+CURRENT_YEARS = int(os.environ.get("WALIMU_CURRENT_YEARS", "2"))
+
 MAX_UPLOAD_MB = int(os.environ.get("WALIMU_MAX_UPLOAD_MB", "25"))
 ALLOWED_UPLOAD_EXTENSIONS = [
     ".pdf", ".docx", ".txt", ".rtf",
@@ -183,6 +187,18 @@ AI_MAX_INPUT_CHARS = int(os.environ.get("WALIMU_AI_MAX_INPUT_CHARS", "24000"))
 LEGACY_SYSTEM_NAME = os.environ.get("WALIMU_LEGACY_SYSTEM_NAME", "Mfumo Mkuu wa Shule")
 LEGACY_SYSTEM_URL = os.environ.get("WALIMU_LEGACY_SYSTEM_URL", "http://127.0.0.1:8000")
 BRIDGE_TOKEN = os.environ.get("WALIMU_BRIDGE_TOKEN", "dev-bridge-token-change-me")
+
+# ---------------------------------------------------------------------------
+# AI automation: kuvuta papers na notes kutoka mifumo/maktaba nyingine
+# ---------------------------------------------------------------------------
+# JSON ya orodha ya vyanzo: [{"name": "NECTA", "url": "https://.../feed.json"}]
+INGEST_SOURCES = os.environ.get("WALIMU_INGEST_SOURCES", "")
+INGEST_TEACHER_EMAIL = os.environ.get(
+    "WALIMU_INGEST_TEACHER_EMAIL", "maktaba@walimushare.tz"
+)
+INGEST_TEACHER_NAME = os.environ.get("WALIMU_INGEST_TEACHER_NAME", "Maktaba ya WalimuShare")
+INGEST_MAX_MB = int(os.environ.get("WALIMU_INGEST_MAX_MB", str(MAX_UPLOAD_MB)))
+INGEST_TIMEOUT = int(os.environ.get("WALIMU_INGEST_TIMEOUT", "60"))
 LEGACY_DATABASE_URL = os.environ.get("WALIMU_LEGACY_DATABASE_URL", "")
 
 if LEGACY_DATABASE_URL:
