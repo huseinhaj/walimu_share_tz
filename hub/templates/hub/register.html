@@ -1,14 +1,14 @@
 {% extends "hub/auth_base.html" %}
 {% load hub_extras %}
 {% block title %}Jiunge — WalimuShare TZ{% endblock %}
-{% block aside_title %}Jiunge na walimu wa Tanzania nzima. Shiriki kwanza, fungua maktaba yote.{% endblock %}
-{% block aside_text %}Usajili ni bure. Weka taarifa zako, chagua masomo unayofundisha, na anza kushare papers na notes leo.{% endblock %}
+{% block aside_title %}Jiunge na walimu wa Tanzania nzima. Maktaba iko wazi.{% endblock %}
+{% block aside_text %}Usajili ni bure. Weka taarifa zako na uchague masomo unayofundisha — maktaba itajipanga kulingana na masomo hayo.{% endblock %}
 
 {% block auth_content %}
 <div class="auth-card-head">
   <span class="eyebrow">Usajili wa mwalimu</span>
   <h2>Unda akaunti yako</h2>
-  <p>Dakika moja tu — kisha unaweza kushare resource yako ya kwanza.</p>
+  <p>Dakika moja tu — kisha unaanza kuona papers na notes za masomo yako.</p>
 </div>
 
 {% if form.non_field_errors %}
@@ -52,13 +52,14 @@
       {% if form.school_name.errors %}<div class="field-error">{{ form.school_name.errors }}</div>{% endif %}
     </div>
     <div class="field field-span-2">
-      <label>Masomo unayofundisha</label>
+      <label>Masomo unayofundisha <span>*</span></label>
       <div class="subject-check-grid subject-check-grid-auth">
         {% for checkbox in form.subjects %}
         <label class="subject-check">{{ checkbox.tag }} <span>{{ checkbox.choice_label }}</span></label>
         {% endfor %}
       </div>
-      <small class="field-hint">Chagua masomo yote unayofundisha — yanaonekana kwenye profile yako.</small>
+      <small class="field-hint">Chagua angalau somo moja — maktaba yako itaonyesha masomo hayo pekee.</small>
+      {% if form.subjects.errors %}<div class="field-error">{{ form.subjects.errors }}</div>{% endif %}
     </div>
     <div class="field">
       <label for="{{ form.password1.id_for_label }}">Nenosiri <span>*</span></label>
