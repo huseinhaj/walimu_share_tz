@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>{% block title %}WalimuShare TZ{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'hub/css/app.css' %}">
+</head>
+<body class="auth-body">
+  {% if messages %}
+  <div class="toast-stack" aria-live="polite">
+    {% for message in messages %}
+    <div class="toast toast-{{ message.tags|default:'info' }}">
+      <span class="toast-dot"></span><p>{{ message }}</p>
+      <button type="button" data-toast-close aria-label="Funga">&times;</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="auth-shell">
+    <aside class="auth-aside">
+      <a class="brand brand-light" href="{% url 'hub:landing' %}">
+        <span class="brand-mark">W</span>
+        <span class="brand-text">WalimuShare <em>TZ</em></span>
+      </a>
+      <div class="auth-aside-copy">
+        <span class="eyebrow">Kwa walimu wa O-Level Tanzania</span>
+        <h1>{% block aside_title %}Notes na papers za kila somo, kutoka kwa walimu wa Tanzania nzima.{% endblock %}</h1>
+        <p>{% block aside_text %}Shiriki papers na notes zako, fungua maktaba ya walimu wenzako, na pata marking scheme ya AI kwa sekunde chache.{% endblock %}</p>
+        <ul class="auth-points">
+          <li><span>1</span> Share papers au notes 3 kufungua maktaba yote.</li>
+          <li><span>2</span> AI hutengeneza marking scheme ya papers zako.</li>
+          <li><span>3</span> Uone mwalimu, shule, wilaya na mkoa wa kila resource.</li>
+        </ul>
+      </div>
+      <div class="auth-aside-foot">
+        <span class="auth-live-dot"></span>
+        Mfumo unaunganishwa na {{ legacy_system_name }}
+      </div>
+    </aside>
+
+    <section class="auth-main">
+      <div class="auth-main-top">
+        <a href="{% url 'hub:landing' %}" class="auth-back">← Rudi nyumbani</a>
+      </div>
+      <div class="auth-card">
+        {% block auth_content %}{% endblock %}
+      </div>
+      <p class="auth-footnote">WalimuShare TZ • Shiriki. Jifunze. Endeleza.</p>
+    </section>
+  </div>
+
+  <script src="{% static 'hub/js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

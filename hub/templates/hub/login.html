@@ -1,0 +1,42 @@
+{% extends "hub/auth_base.html" %}
+{% block title %}Ingia — WalimuShare TZ{% endblock %}
+{% block aside_title %}Karibu tena. Maktaba ya walimu wa Tanzania inakusubiri.{% endblock %}
+{% block aside_text %}Ingia kuona papers na notes mpya, kufuatilia shares zako, na kupata marking schemes za AI.{% endblock %}
+
+{% block auth_content %}
+<div class="auth-card-head">
+  <span class="eyebrow">Ingia</span>
+  <h2>Karibu WalimuShare TZ</h2>
+  <p>Weka barua pepe na nenosiri lako.</p>
+</div>
+
+{% if form.non_field_errors %}
+<div class="form-alert">{{ form.non_field_errors }}</div>
+{% endif %}
+
+<form method="post" class="auth-form" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+  <div class="field">
+    <label for="{{ form.username.id_for_label }}">Barua pepe</label>
+    {{ form.username }}
+    {% if form.username.errors %}<div class="field-error">{{ form.username.errors }}</div>{% endif %}
+  </div>
+  <div class="field">
+    <label for="{{ form.password.id_for_label }}">Nenosiri</label>
+    {{ form.password }}
+    {% if form.password.errors %}<div class="field-error">{{ form.password.errors }}</div>{% endif %}
+  </div>
+  <button class="btn btn-primary btn-block btn-lg" type="submit">Ingia &nbsp;→</button>
+</form>
+
+{% if debug %}
+<div class="demo-box">
+  <strong>Akaunti ya majaribio</strong>
+  <span><b>neema@walimushare.tz</b> / walimu123 — mwalimu aliyefungua maktaba</span>
+  <span><b>juma@walimushare.tz</b> / walimu123 — mwalimu bado hajafungua</span>
+</div>
+{% endif %}
+
+<p class="auth-switch">Huna akaunti? <a href="{% url 'hub:register' %}">Jiunge bure</a></p>
+{% endblock %}

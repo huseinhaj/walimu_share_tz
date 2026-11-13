@@ -1,0 +1,90 @@
+{% extends "hub/base.html" %}
+{% load hub_extras humanize %}
+{% block title %}Tafuta — WalimuShare TZ{% endblock %}
+{% block body_class %}search-page{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="shell page-head-inner">
+    <div>
+      <span class="eyebrow">Maktaba ya walimu</span>
+      <h1>Tafuta notes, papers na walimu</h1>
+      <p>Chunguza kwa jina la resource, somo, mwalimu, shule, wilaya au mkoa.</p>
+    </div>
+  </div>
+  <div class="shell">
+    <form class="big-search" action="{% url 'hub:search' %}" method="get" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" name="q" value="{{ query }}" placeholder="Mf. Chemistry mock Kigoma, notes za genetics, Neema..." autofocus>
+      <button class="btn btn-primary" type="submit">Tafuta</button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    {% if query %}
+    <div class="results-head">
+      <span>Matokeo ya <strong>“{{ query }}”</strong> — {{ page_obj.paginator.count }} resources, {{ teachers|length }} walimu</span>
+      <a href="{% url 'hub:dashboard' %}" class="link-arrow">Rudi dashibodi <span>→</span></a>
+    </div>
+
+    {% if teachers %}
+    <section class="section-block">
+      <div class="section-head section-head-compact">
+        <div><span class="eyebrow">Walimu</span><h2>Walimu waliopatikana</h2></div>
+      </div>
+      <div class="teacher-grid">
+        {% for teacher in teachers %}
+        <a class="teacher-mini" href="{% url 'hub:search' %}?q={{ teacher.school_display|urlencode }}">
+          <span class="avatar">{{ teacher.initials }}</span>
+          <span>
+            <strong>{{ teacher.full_name }}</strong>
+            <small>{{ teacher.school_display }}</small>
+            <small>{{ teacher.district_display }} • {{ teacher.region_display }}</small>
+          </span>
+          <span class="pill pill-slate">{{ teacher.approved_share_count }} shares</span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="section-block">
+      <div class="section-head section-head-compact">
+        <div><span class="eyebrow">Resources</span><h2>Matokeo ya resources</h2></div>
+      </div>
+      <div class="resource-grid">
+        {% for resource in resources %}
+          {% include "hub/_resource_card.html" %}
+        {% empty %}
+          <div class="empty-panel">
+            <span class="empty-icon">🔎</span>
+            <h3>Hakuna resource iliyopatikana</h3>
+            <p>Jaribu neno lingine, au shiriki resource wewe mwenyewe.</p>
+            <a class="btn btn-primary" href="{% url 'hub:resource_create' %}">Shiriki resource</a>
+          </div>
+        {% endfor %}
+      </div>
+      {% include "hub/_pagination.html" %}
+    </section>
+    {% else %}
+    <div class="search-suggest">
+      <div class="empty-panel">
+        <span class="empty-icon">🧭</span>
+        <h3>Anza kutafuta</h3>
+        <p>Andika jina la somo, mwalimu, shule au mkoa. Mfano: <b>“Physics Mbeya”</b>, <b>“notes za genetics”</b>, <b>“Kigoma”</b>.</p>
+        <div class="suggest-chips">
+          <a href="?q=Chemistry" class="suggest-chip">Chemistry</a>
+          <a href="?q=Physics" class="suggest-chip">Physics</a>
+          <a href="?q=Mathematics" class="suggest-chip">Mathematics</a>
+          <a href="?q=Kigoma" class="suggest-chip">Kigoma</a>
+          <a href="?q=notes" class="suggest-chip">Notes</a>
+          <a href="?q=mock" class="suggest-chip">Mock</a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

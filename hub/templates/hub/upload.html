@@ -1,0 +1,154 @@
+{% extends "hub/base.html" %}
+{% load hub_extras %}
+{% block title %}Shiriki resource — WalimuShare TZ{% endblock %}
+{% block body_class %}upload-page{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="shell page-head-inner">
+    <div>
+      <span class="eyebrow">Shiriki na walimu wenzako</span>
+      <h1>Shiriki paper au notes</h1>
+      <p>Pakia faili lako, weka taarifa sahihi, na AI itatengeneza marking scheme kama ni paper.</p>
+    </div>
+    <div class="page-head-progress">
+      <span class="progress-label">Shares zako: <strong>{{ profile.approved_share_count }}/{{ required_shares }}</strong></span>
+      <div class="progress-track progress-track-light"><span style="width: {{ profile.unlock_percent }}%;"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell upload-grid">
+    <form class="upload-form" method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="form-alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="form-card">
+        <div class="form-card-head">
+          <span class="form-step">1</span>
+          <div><h2>Aina ya resource</h2><p>Chagua kama ni paper ya mtihani au notes.</p></div>
+        </div>
+        <div class="kind-grid">
+          {% for radio in form.kind %}
+          <label class="kind-card{% if radio.data.value == 'paper' %} kind-card-paper{% endif %}" data-kind-card>
+            {{ radio.tag }}
+            <span class="kind-icon">
+              {% if radio.data.value == 'paper' %}
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+              {% elif radio.data.value == 'notes' %}
+              <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
+              {% else %}
+              <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+              {% endif %}
+            </span>
+            <strong>{{ radio.choice_label }}</strong>
+          </label>
+          {% endfor %}
+        </div>
+        {% if form.kind.errors %}<div class="field-error">{{ form.kind.errors }}</div>{% endif %}
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-head">
+          <span class="form-step">2</span>
+          <div><h2>Taarifa za resource</h2><p>Hizi husaidia walimu wengine kuipata kwa haraka.</p></div>
+        </div>
+        <div class="field-grid">
+          <div class="field field-span-2">
+            <label for="{{ form.title.id_for_label }}">Jina la resource <span>*</span></label>
+            {{ form.title }}
+            {% if form.title.errors %}<div class="field-error">{{ form.title.errors }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ form.subject.id_for_label }}">Somo <span>*</span></label>
+            {{ form.subject }}
+            {% if form.subject.errors %}<div class="field-error">{{ form.subject.errors }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ form.form.id_for_label }}">Form <span>*</span></label>
+            {{ form.form }}
+            {% if form.form.errors %}<div class="field-error">{{ form.form.errors }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ form.year.id_for_label }}">Mwaka</label>
+            {{ form.year }}
+            {% if form.year.errors %}<div class="field-error">{{ form.year.errors }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ form.term.id_for_label }}">Muhula</label>
+            {{ form.term }}
+          </div>
+          <div class="field" data-paper-only>
+            <label for="{{ form.exam_type.id_for_label }}">Aina ya mtihani</label>
+            {{ form.exam_type }}
+          </div>
+          <div class="field field-span-2">
+            <label for="{{ form.description.id_for_label }}">Maelezo mafupi</label>
+            {{ form.description }}
+            <small class="field-hint">Mfano: mada zilizojumuishwa, ugumu, au mtihani unatoka wapi.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-head">
+          <span class="form-step">3</span>
+          <div><h2>Pakia faili</h2><p>PDF, DOCX, TXT au picha. Kiwango cha juu ni {{ max_upload_mb }} MB.</p></div>
+        </div>
+        <label class="dropzone" data-dropzone>
+          {{ form.file }}
+          <span class="dropzone-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          </span>
+          <span class="dropzone-title" data-file-name>Bonyeza kuchagua faili au buruta hapa</span>
+          <span class="dropzone-sub">PDF, DOCX, TXT, PNG, JPG — hadi {{ max_upload_mb }} MB</span>
+        </label>
+        {% if form.file.errors %}<div class="field-error">{{ form.file.errors }}</div>{% endif %}
+        <div class="ai-note">
+          <span class="ai-note-icon">✦</span>
+          <div>
+            <strong>AI Marking Scheme</strong>
+            <p>Kama umechagua <b>Paper</b>, AI itasoma mtihani na kutengeneza marking scheme kamili mara baada ya kushare. Itachukua sekunde chache.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn-ghost" href="{% url 'hub:dashboard' %}">Ghairi</a>
+        <button class="btn btn-primary btn-lg" type="submit">Shiriki resource &nbsp;→</button>
+      </div>
+    </form>
+
+    <aside class="upload-side">
+      <section class="side-card side-card-accent">
+        <h3>Kanuni ya kufungua</h3>
+        <p>Share resources <strong>{{ required_shares }}</strong> kufungua maktaba yote ya walimu wa Tanzania.</p>
+        <div class="progress-track"><span style="width: {{ profile.unlock_percent }}%;"></span></div>
+        <div class="progress-foot"><span>{{ profile.approved_share_count }} zilizosharewa</span><span>{{ profile.shares_needed }} zinahitajika</span></div>
+      </section>
+
+      <section class="side-card">
+        <h3 class="side-title">Tips za kushare vizuri</h3>
+        <ul class="tips-list">
+          <li>Weka jina la mtihani, mwaka na mkoa — mfano “Chemistry Mock 2026 — Kigoma”.</li>
+          <li>Hakikisha PDF ina maandishi yanayosomeka (si picha iliyofifia).</li>
+          <li>Usishare majibu bila maswali; paper kamili hurahisisha AI.</li>
+          <li>Weka maelezo mafupi ya mada zilizojumuishwa.</li>
+          <li>Heshimu haki miliki na usiweke taarifa za wanafunzi.</li>
+        </ul>
+      </section>
+
+      <section class="side-card side-card-dark">
+        <span class="side-spark">✦</span>
+        <h3>AI inafanya kazi gani?</h3>
+        <p>Inasoma maswali, inagawanya section, inatoa majibu, alama za kila hatua na mwongozo wa usahihishaji — kwa Kiswahili.</p>
+        <a class="btn btn-glass btn-block" href="{% url 'hub:search' %}">Ona mifano ya schemes</a>
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}

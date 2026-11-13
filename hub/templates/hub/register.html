@@ -1,0 +1,83 @@
+{% extends "hub/auth_base.html" %}
+{% load hub_extras %}
+{% block title %}Jiunge — WalimuShare TZ{% endblock %}
+{% block aside_title %}Jiunge na walimu wa Tanzania nzima. Shiriki kwanza, fungua maktaba yote.{% endblock %}
+{% block aside_text %}Usajili ni bure. Weka taarifa zako, chagua masomo unayofundisha, na anza kushare papers na notes leo.{% endblock %}
+
+{% block auth_content %}
+<div class="auth-card-head">
+  <span class="eyebrow">Usajili wa mwalimu</span>
+  <h2>Unda akaunti yako</h2>
+  <p>Dakika moja tu — kisha unaweza kushare resource yako ya kwanza.</p>
+</div>
+
+{% if form.non_field_errors %}
+<div class="form-alert">{{ form.non_field_errors }}</div>
+{% endif %}
+
+<form method="post" class="auth-form auth-form-wide" novalidate>
+  {% csrf_token %}
+  <div class="field-grid">
+    <div class="field field-span-2">
+      <label for="{{ form.full_name.id_for_label }}">Jina kamili <span>*</span></label>
+      {{ form.full_name }}
+      {% if form.full_name.errors %}<div class="field-error">{{ form.full_name.errors }}</div>{% endif %}
+    </div>
+    <div class="field">
+      <label for="{{ form.email.id_for_label }}">Barua pepe <span>*</span></label>
+      {{ form.email }}
+      {% if form.email.errors %}<div class="field-error">{{ form.email.errors }}</div>{% endif %}
+    </div>
+    <div class="field">
+      <label for="{{ form.phone.id_for_label }}">Namba ya simu</label>
+      {{ form.phone }}
+      {% if form.phone.errors %}<div class="field-error">{{ form.phone.errors }}</div>{% endif %}
+    </div>
+    <div class="field">
+      <label for="{{ form.region.id_for_label }}">Mkoa <span>*</span></label>
+      {{ form.region }}
+      {% if form.region.errors %}<div class="field-error">{{ form.region.errors }}</div>{% endif %}
+    </div>
+    <div class="field">
+      <label for="{{ form.district.id_for_label }}">Wilaya <span>*</span></label>
+      {{ form.district }}
+      {% if form.district.errors %}<div class="field-error">{{ form.district.errors }}</div>{% endif %}
+    </div>
+    <div class="field field-span-2 field-autocomplete">
+      <label for="{{ form.school_name.id_for_label }}">Shule <span>*</span></label>
+      {{ form.school_name }}
+      {{ form.school_id }}
+      <div class="ac-list" data-school-results></div>
+      <small class="field-hint">Anza kuandika jina la shule. Kama haipo kwenye orodha, endelea tu na jina kamili.</small>
+      {% if form.school_name.errors %}<div class="field-error">{{ form.school_name.errors }}</div>{% endif %}
+    </div>
+    <div class="field field-span-2">
+      <label>Masomo unayofundisha</label>
+      <div class="subject-check-grid subject-check-grid-auth">
+        {% for checkbox in form.subjects %}
+        <label class="subject-check">{{ checkbox.tag }} <span>{{ checkbox.choice_label }}</span></label>
+        {% endfor %}
+      </div>
+      <small class="field-hint">Chagua masomo yote unayofundisha — yanaonekana kwenye profile yako.</small>
+    </div>
+    <div class="field">
+      <label for="{{ form.password1.id_for_label }}">Nenosiri <span>*</span></label>
+      {{ form.password1 }}
+      {% if form.password1.errors %}<div class="field-error">{{ form.password1.errors }}</div>{% endif %}
+    </div>
+    <div class="field">
+      <label for="{{ form.password2.id_for_label }}">Rudia nenosiri <span>*</span></label>
+      {{ form.password2 }}
+      {% if form.password2.errors %}<div class="field-error">{{ form.password2.errors }}</div>{% endif %}
+    </div>
+    <div class="field field-span-2">
+      <label class="terms-check">{{ form.terms }} <span>Nakubali kushiriki kwa heshima na kusaidia walimu wengine.</span></label>
+      {% if form.terms.errors %}<div class="field-error">{{ form.terms.errors }}</div>{% endif %}
+    </div>
+  </div>
+
+  <button class="btn btn-primary btn-block btn-lg" type="submit">Unda akaunti &nbsp;→</button>
+</form>
+
+<p class="auth-switch">Tayari una akaunti? <a href="{% url 'hub:login' %}">Ingia</a></p>
+{% endblock %}

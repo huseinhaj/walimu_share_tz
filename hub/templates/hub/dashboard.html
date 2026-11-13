@@ -1,0 +1,175 @@
+{% extends "hub/base.html" %}
+{% load hub_extras humanize %}
+{% block title %}Dashibodi — WalimuShare TZ{% endblock %}
+{% block body_class %}dashboard{% endblock %}
+
+{% block content %}
+<section class="dash-hero">
+  <div class="shell dash-hero-inner">
+    <div>
+      <span class="eyebrow eyebrow-light"><span class="live-dot"></span> Karibu tena</span>
+      <h1>Habari, {{ profile.full_name|default:user.email|truncatewords:2 }} 👋</h1>
+      <p>Chagua somo, shiriki resource, na fungua maktaba ya walimu wa Tanzania nzima.</p>
+    </div>
+    <div class="dash-hero-actions">
+      <a class="btn btn-accent" href="{% url 'hub:resource_create' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Shiriki resource
+      </a>
+      <a class="btn btn-glass" href="{% url 'hub:search' %}">Tafuta maktaba</a>
+    </div>
+  </div>
+</section>
+
+<div class="shell dash-grid">
+  <div class="dash-main">
+    {% if not is_unlocked %}
+    <section class="unlock-banner">
+      <div class="unlock-banner-head">
+        <div>
+          <span class="pill pill-amber">Hatua {{ my_share_count }} / {{ required_shares }}</span>
+          <h2>Fungua maktaba yote kwa kushare</h2>
+          <p>Umeshare <strong>{{ my_share_count }}</strong> kati ya <strong>{{ required_shares }}</strong> resources. Bado {{ shares_needed }} ili kuona papers na notes za walimu wengine.</p>
+        </div>
+        <span class="unlock-ring" style="--p: {{ unlock_percent }};">
+          <span>{{ unlock_percent }}%</span>
+        </span>
+      </div>
+      <div class="progress-track"><span style="width: {{ unlock_percent }}%;"></span></div>
+      <div class="unlock-banner-foot">
+        <div class="unlock-dots">
+          {% for i in "123"|make_list %}
+          <span class="unlock-dot {% if forloop.counter <= my_share_count %}is-done{% endif %}">{% if forloop.counter <= my_share_count %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+          {% endfor %}
+        </div>
+        <a class="btn btn-primary" href="{% url 'hub:resource_create' %}">Shiriki sasa &nbsp;→</a>
+      </div>
+    </section>
+    {% else %}
+    <section class="unlocked-banner">
+      <span class="unlocked-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+      <div>
+        <h2>Maktaba yote imefunguliwa! 🎉</h2>
+        <p>Umeshare resources {{ my_share_count }}. Sasa unaweza kuona na kupakua papers na notes zote za walimu wenzako.</p>
+      </div>
+      <a class="btn btn-primary" href="{% url 'hub:search' %}">Chunguza maktaba →</a>
+    </section>
+    {% endif %}
+
+    <div class="stat-strip">
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-green">{% subject_icon "book" %}</span>
+        <div><strong>{{ resources_count|intcomma }}</strong><span>Resources zote</span></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-amber">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <div><strong>{{ my_share_count }}</strong><span>Shares zako</span></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-blue">
+          <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <div><strong>{{ teachers_count|intcomma }}</strong><span>Walimu</span></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-purple">
+          <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+        </span>
+        <div><strong>{{ week_count }}</strong><span>Mpya wiki hii</span></div>
+      </div>
+    </div>
+
+    <section class="section-block">
+      <div class="section-head section-head-compact">
+        <div>
+          <span class="eyebrow">Masomo yote</span>
+          <h2>Chagua somo</h2>
+        </div>
+        <span class="muted-note">{{ subjects|length }} masomo ya O-Level</span>
+      </div>
+      <div class="subject-grid subject-grid-dash">
+        {% for subject in subjects %}
+          {% include "hub/_subject_card.html" %}
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head section-head-compact">
+        <div>
+          <span class="eyebrow">Mpya zaidi</span>
+          <h2>Kutoka kwa walimu wenzako</h2>
+        </div>
+        <a href="{% url 'hub:search' %}" class="link-arrow">Zote <span>→</span></a>
+      </div>
+      <div class="resource-grid resource-grid-dash">
+        {% for resource in recent %}
+          {% include "hub/_resource_card.html" %}
+        {% empty %}
+          <p class="empty-state">Hakuna resources bado. Kuwa wa kwanza kushare.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="dash-side">
+    <section class="side-card profile-mini">
+      <span class="avatar avatar-lg">{{ profile.initials }}</span>
+      <h3>{{ profile.full_name }}</h3>
+      <p>{{ profile.school_display }}</p>
+      <span class="profile-loc">📍 {{ profile.location_display }}</span>
+      {% if profile.is_verified %}<span class="pill pill-green">✓ Mwalimu aliyethibitishwa</span>{% else %}<span class="pill pill-slate">Mwalimu mpya</span>{% endif %}
+      <div class="profile-mini-stats">
+        <div><strong>{{ my_share_count }}</strong><span>Shares</span></div>
+        <div><strong>{{ profile.subjects_taught.count }}</strong><span>Masomo</span></div>
+      </div>
+      <a class="btn btn-soft btn-block" href="{% url 'hub:profile' %}">Hariri profile</a>
+    </section>
+
+    <section class="side-card">
+      <h3 class="side-title">Hatua zako</h3>
+      <div class="checklist">
+        <span class="checklist-item {% if profile.full_name and profile.region and profile.district %}is-done{% endif %}">
+          <i>{% if profile.full_name and profile.region and profile.district %}✓{% else %}1{% endif %}</i>
+          Kamilisha profile
+        </span>
+        <span class="checklist-item {% if my_share_count >= 1 %}is-done{% endif %}">
+          <i>{% if my_share_count >= 1 %}✓{% else %}2{% endif %}</i>
+          Share resource ya kwanza
+        </span>
+        <span class="checklist-item {% if is_unlocked %}is-done{% endif %}">
+          <i>{% if is_unlocked %}✓{% else %}3{% endif %}</i>
+          Fungua maktaba ({{ my_share_count }}/{{ required_shares }})
+        </span>
+      </div>
+      <a class="btn btn-ghost btn-block" href="{% url 'hub:unlock' %}">Ona kanuni →</a>
+    </section>
+
+    <section class="side-card side-card-dark">
+      <span class="side-spark">✦</span>
+      <h3>AI Marking Scheme</h3>
+      <p>Kila paper unayoshare, AI huitengeneza marking scheme kamili kwa Kiswahili — bure.</p>
+      <a class="btn btn-accent btn-block" href="{% url 'hub:resource_create' %}?kind=paper">Shiriki paper</a>
+    </section>
+
+    <section class="side-card">
+      <h3 class="side-title">Resources zako za karibuni</h3>
+      <div class="mini-list">
+        {% for resource in my_resources %}
+        <a href="{% url 'hub:resource_detail' resource.pk %}" class="mini-list-item">
+          <span class="mini-list-icon" style="--c: {{ resource.subject.color }}; --soft: {{ resource.subject.color_soft }};">{% subject_icon resource.subject.icon %}</span>
+          <span><strong>{{ resource.title|truncatechars:30 }}</strong><small>{{ resource.subject.name }} • {{ resource.form_label }}</small></span>
+        </a>
+        {% empty %}
+        <p class="muted-note">Bado hujashare resource yoyote.</p>
+        {% endfor %}
+      </div>
+      <a class="btn btn-soft btn-block" href="{% url 'hub:my_resources' %}">Resources zote</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

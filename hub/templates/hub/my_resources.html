@@ -1,0 +1,108 @@
+{% extends "hub/base.html" %}
+{% load hub_extras humanize %}
+{% block title %}Maktaba yangu — WalimuShare TZ{% endblock %}
+{% block body_class %}my-resources-page{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="shell page-head-inner">
+    <div>
+      <span class="eyebrow">Maktaba yako</span>
+      <h1>Resources zangu</h1>
+      <p>Simamia papers na notes ulizoshare. Futa, angalia marking scheme, na fuatilia downloads.</p>
+    </div>
+    <div class="page-head-actions">
+      <a class="btn btn-primary" href="{% url 'hub:resource_create' %}">Shiriki mpya</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="stat-strip stat-strip-sm">
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-green">{% subject_icon "book" %}</span>
+        <div><strong>{{ page_obj.paginator.count }}</strong><span>Resources zako</span></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-amber">
+          <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+        </span>
+        <div><strong>{{ profile.approved_share_count }}</strong><span>Zilizochapishwa</span></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-blue">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+        </span>
+        <div><strong>—</strong><span>Downloads</span></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-purple">
+          <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        </span>
+        <div><strong>{{ profile.approved_share_count }}/{{ required_shares }}</strong><span>Hali ya kufungua</span></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-tabs">
+        <a href="?{% url_replace status='' page=1 %}" class="filter-tab {% if not status %}is-active{% endif %}">Zote</a>
+        <a href="?{% url_replace status='published' page=1 %}" class="filter-tab {% if status == 'published' %}is-active{% endif %}">Zilizochapishwa</a>
+        <a href="?{% url_replace status='hidden' page=1 %}" class="filter-tab {% if status == 'hidden' %}is-active{% endif %}">Zilizofichwa</a>
+      </div>
+      <a href="{% url 'hub:resource_create' %}" class="btn btn-soft btn-sm">+ Shiriki resource</a>
+    </div>
+
+    <div class="my-table">
+      <div class="my-table-head">
+        <span>Resource</span><span>Somo</span><span>Aina</span><span>Marking scheme</span><span>Views</span><span>Download</span><span></span>
+      </div>
+      {% for resource in resources %}
+      <div class="my-table-row">
+        <span class="my-table-main">
+          <span class="mini-list-icon" style="--c: {{ resource.subject.color }}; --soft: {{ resource.subject.color_soft }};">{% subject_icon resource.subject.icon %}</span>
+          <span>
+            <a href="{% url 'hub:resource_detail' resource.pk %}"><strong>{{ resource.title }}</strong></a>
+            <small>{{ resource.form_label }} • {{ resource.created_at|date:"d M Y" }} • {{ resource.file_extension }}</small>
+          </span>
+        </span>
+        <span>{{ resource.subject.name }}</span>
+        <span><span class="badge badge-{{ resource.kind }}">{{ resource.kind_label }}</span></span>
+        <span>
+          {% if resource.kind == 'paper' %}
+            {% if resource.marking_scheme and resource.marking_scheme.is_ready %}
+            <a class="pill pill-green" href="{% url 'hub:resource_detail' resource.pk %}#scheme-panel">✦ Tayari</a>
+            {% elif resource.marking_scheme %}
+            <span class="pill pill-amber">{{ resource.marking_scheme.get_status_display }}</span>
+            {% else %}
+            <span class="pill pill-slate">Hakuna</span>
+            {% endif %}
+          {% else %}
+          <span class="muted-note">—</span>
+          {% endif %}
+        </span>
+        <span>{{ resource.view_count|intcomma }}</span>
+        <span><a class="btn btn-ghost btn-xs" href="{% url 'hub:resource_download' resource.pk %}">Pakua</a></span>
+        <span class="my-table-actions">
+          <a class="icon-link" href="{% url 'hub:resource_detail' resource.pk %}" title="Fungua">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </a>
+          <a class="icon-link icon-link-danger" href="{% url 'hub:resource_delete' resource.pk %}" title="Futa">
+            <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </a>
+        </span>
+      </div>
+      {% empty %}
+      <div class="empty-panel">
+        <span class="empty-icon">📚</span>
+        <h3>Bado hujashare resource</h3>
+        <p>Anza kushare paper au notes ili kufungua maktaba ya walimu wengine.</p>
+        <a class="btn btn-primary" href="{% url 'hub:resource_create' %}">Shiriki resource yako ya kwanza</a>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% include "hub/_pagination.html" %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% load hub_extras %}
+<a class="subject-card" href="{% url 'hub:subject_detail' subject.slug %}" style="--c: {{ subject.color }}; --soft: {{ subject.color_soft }};">
+  <div class="subject-card-top">
+    <span class="subject-icon">{% subject_icon subject.icon %}</span>
+    <span class="subject-arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </span>
+  </div>
+  <div class="subject-card-body">
+    <h3>{{ subject.name }}</h3>
+    <p>{{ subject.tagline|default:subject.description|truncatechars:70 }}</p>
+  </div>
+  <div class="subject-card-foot">
+    <span class="subject-count">
+      <strong>{{ subject.resource_count|default:0 }}</strong> resources
+    </span>
+    <span class="subject-split">
+      {{ subject.paper_count|default:0 }} papers • {{ subject.note_count|default:0 }} notes
+    </span>
+  </div>
+</a>

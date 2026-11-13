@@ -1,0 +1,113 @@
+{% extends "hub/base.html" %}
+{% load hub_extras humanize %}
+{% block title %}Profile yangu — WalimuShare TZ{% endblock %}
+{% block body_class %}profile-page{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="shell page-head-inner">
+    <div>
+      <span class="eyebrow">Profile ya mwalimu</span>
+      <h1>Taarifa zako</h1>
+      <p>Taarifa hizi zinaonekana kwa kila resource unayoshare — jina, shule, wilaya na mkoa.</p>
+    </div>
+    <span class="pill {% if profile.is_verified %}pill-green{% else %}pill-slate{% endif %}">
+      {% if profile.is_verified %}✓ Mwalimu aliyethibitishwa{% else %}Mwalimu mpya{% endif %}
+    </span>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell profile-grid">
+    <aside class="profile-aside">
+      <section class="side-card profile-card-big">
+        <span class="avatar avatar-xl">{{ profile.initials }}</span>
+        <h2>{{ profile.full_name }}</h2>
+        <p>{{ profile.school_display }}</p>
+        <span class="profile-loc">📍 {{ profile.location_display }}</span>
+        {% if profile.bio %}<p class="teacher-bio">{{ profile.bio }}</p>{% endif %}
+        <div class="profile-mini-stats">
+          <div><strong>{{ profile.approved_share_count }}</strong><span>Shares</span></div>
+          <div><strong>{{ profile.subjects_taught.count }}</strong><span>Masomo</span></div>
+          <div><strong>{{ profile.unlock_percent }}%</strong><span>Unlock</span></div>
+        </div>
+        <div class="subject-chips">
+          {% for subject in profile.subjects_taught.all %}
+          <span class="subject-chip" style="--c: {{ subject.color }}; --soft: {{ subject.color_soft }};">{{ subject.name }}</span>
+          {% empty %}
+          <span class="muted-note">Bado hujachagua masomo.</span>
+          {% endfor %}
+        </div>
+        <a class="btn btn-soft btn-block" href="{% url 'hub:my_resources' %}">Resources zangu</a>
+      </section>
+
+      <section class="side-card">
+        <h3 class="side-title">Muunganisho wa mfumo</h3>
+        <p class="muted-note">WalimuShare TZ inaweza kupokea taarifa zako moja kwa moja kutoka {{ legacy_system_name }} kwa kutumia bridge salama.</p>
+        <a class="btn btn-ghost btn-block" href="{{ legacy_system_url }}" target="_blank" rel="noopener">Fungua {{ legacy_system_name }} ↗</a>
+      </section>
+    </aside>
+
+    <div class="profile-main">
+      <form class="form-card" method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-card-head">
+          <span class="form-step">✎</span>
+          <div><h2>Hariri taarifa</h2><p>Hakikisha taarifa ziko sahihi kabla ya kushare.</p></div>
+        </div>
+
+        {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+
+        <div class="field-grid">
+          <div class="field field-span-2">
+            <label for="{{ form.full_name.id_for_label }}">Jina kamili</label>
+            {{ form.full_name }}
+            {% if form.full_name.errors %}<div class="field-error">{{ form.full_name.errors }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ form.phone.id_for_label }}">Namba ya simu</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<div class="field-error">{{ form.phone.errors }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ form.region.id_for_label }}">Mkoa</label>
+            {{ form.region }}
+            {% if form.region.errors %}<div class="field-error">{{ form.region.errors }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ form.district.id_for_label }}">Wilaya</label>
+            {{ form.district }}
+            {% if form.district.errors %}<div class="field-error">{{ form.district.errors }}</div>{% endif %}
+          </div>
+          <div class="field field-autocomplete">
+            <label for="{{ form.school_name_input.id_for_label }}">Shule</label>
+            {{ form.school_name_input }}
+            {{ form.school_id }}
+            <div class="ac-list" data-school-results></div>
+            <small class="field-hint">Anza kuandika jina la shule; chagua kwenye orodha kama ipo.</small>
+            {% if form.school_name_input.errors %}<div class="field-error">{{ form.school_name_input.errors }}</div>{% endif %}
+          </div>
+          <div class="field field-span-2">
+            <label for="{{ form.bio.id_for_label }}">Maelezo mafupi</label>
+            {{ form.bio }}
+            <small class="field-hint">Mfano: mwalimu wa Chemistry na Biology, miaka 8 ya uzoefu.</small>
+          </div>
+          <div class="field field-span-2">
+            <label>Masomo unayofundisha</label>
+            <div class="subject-check-grid">
+              {% for checkbox in form.subjects_taught %}
+              <label class="subject-check">{{ checkbox.tag }} <span>{{ checkbox.choice_label }}</span></label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a class="btn btn-ghost" href="{% url 'hub:dashboard' %}">Ghairi</a>
+          <button class="btn btn-primary" type="submit">Hifadhi mabadiliko</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "hub/base.html" %}
+{% load hub_extras %}
+{% block title %}{{ subject.name }} — WalimuShare TZ{% endblock %}
+{% block body_class %}subject-page{% endblock %}
+
+{% block content %}
+<section class="subject-hero" style="--c: {{ subject.color }}; --soft: {{ subject.color_soft }};">
+  <div class="shell">
+    <nav class="breadcrumb" aria-label="Njia">
+      <a href="{% url 'hub:dashboard' %}">Dashibodi</a><span>/</span>
+      <a href="{% url 'hub:dashboard' %}#masomo">Masomo</a><span>/</span>
+      <strong>{{ subject.name }}</strong>
+    </nav>
+    <div class="subject-hero-inner">
+      <span class="subject-hero-icon">{% subject_icon subject.icon %}</span>
+      <div class="subject-hero-copy">
+        <span class="subject-code">{{ subject.code|default:"O-LEVEL" }} • Form {{ subject.forms }}</span>
+        <h1>{{ subject.name }}</h1>
+        <p>{{ subject.tagline|default:subject.description }}</p>
+        <div class="subject-hero-stats">
+          <span><strong>{{ total_count }}</strong> resources</span>
+          <span><strong>{{ paper_count }}</strong> papers</span>
+          <span><strong>{{ notes_count }}</strong> notes</span>
+        </div>
+      </div>
+      <div class="subject-hero-actions">
+        <a class="btn btn-dark" href="{% url 'hub:resource_create' %}?subject={{ subject.slug }}&kind=paper">Shiriki paper</a>
+        <a class="btn btn-outline-dark" href="{% url 'hub:resource_create' %}?subject={{ subject.slug }}&kind=notes">Shiriki notes</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    {% if user.is_authenticated and profile and not profile.is_unlocked %}
+    <div class="notice-banner">
+      <span class="notice-icon">🔒</span>
+      <div>
+        <strong>Bado hujafungua maktaba.</strong>
+        Umeshare {{ profile.approved_share_count }}/{{ required_shares }}. Share {{ profile.shares_needed }} zaidi ili kuona na kupakua resources za walimu wengine.
+      </div>
+      <a class="btn btn-primary btn-sm" href="{% url 'hub:resource_create' %}?subject={{ subject.slug }}">Shiriki sasa</a>
+    </div>
+    {% endif %}
+
+    <div class="filter-bar">
+      <div class="filter-tabs">
+        <a href="?{% url_replace kind='' page=1 %}" class="filter-tab {% if not kind %}is-active{% endif %}">Zote <span>{{ total_count }}</span></a>
+        <a href="?{% url_replace kind='paper' page=1 %}" class="filter-tab {% if kind == 'paper' %}is-active{% endif %}">Papers <span>{{ paper_count }}</span></a>
+        <a href="?{% url_replace kind='notes' page=1 %}" class="filter-tab {% if kind == 'notes' %}is-active{% endif %}">Notes <span>{{ notes_count }}</span></a>
+        <a href="?{% url_replace kind='practical' page=1 %}" class="filter-tab {% if kind == 'practical' %}is-active{% endif %}">Praktikali</a>
+      </div>
+      <form class="filter-selects" method="get" data-filter-form>
+        {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+        <label>
+          <span>Form</span>
+          <select name="form" class="field-input field-input-sm">
+            <option value="">Zote</option>
+            <option value="1" {% if form_filter == '1' %}selected{% endif %}>Form I</option>
+            <option value="2" {% if form_filter == '2' %}selected{% endif %}>Form II</option>
+            <option value="3" {% if form_filter == '3' %}selected{% endif %}>Form III</option>
+            <option value="4" {% if form_filter == '4' %}selected{% endif %}>Form IV</option>
+            <option value="all" {% if form_filter == 'all' %}selected{% endif %}>Form I–IV</option>
+          </select>
+        </label>
+        <label>
+          <span>Mkoa</span>
+          <select name="region" class="field-input field-input-sm">
+            <option value="">Mikoa yote</option>
+            {% for r in regions %}
+            <option value="{{ r.pk }}" {% if region == r.pk|stringformat:"s" %}selected{% endif %}>{{ r.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button class="btn btn-soft btn-sm" type="submit">Chuja</button>
+      </form>
+    </div>
+
+    <div class="results-head">
+      <span><strong>{{ page_obj.paginator.count }}</strong> resources zimepatikana</span>
+      <span class="muted-note">Zimepangwa kwa mpya zaidi</span>
+    </div>
+
+    <div class="resource-grid">
+      {% for resource in resources %}
+        {% include "hub/_resource_card.html" %}
+      {% empty %}
+        <div class="empty-panel">
+          <span class="empty-icon">{% subject_icon subject.icon %}</span>
+          <h3>Hakuna {{ subject.name }} resources bado</h3>
+          <p>Kuwa mwalimu wa kwanza kushare {{ subject.name }} kwenye jamii hii.</p>
+          <a class="btn btn-primary" href="{% url 'hub:resource_create' %}?subject={{ subject.slug }}">Shiriki resource</a>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% include "hub/_pagination.html" %}
+  </div>
+</section>
+{% endblock %}

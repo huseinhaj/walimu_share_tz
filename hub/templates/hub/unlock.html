@@ -1,0 +1,102 @@
+{% extends "hub/base.html" %}
+{% load hub_extras %}
+{% block title %}Fungua maktaba — WalimuShare TZ{% endblock %}
+{% block body_class %}unlock-page{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-amber">
+  <div class="shell page-head-inner">
+    <div>
+      <span class="eyebrow">Kanuni ya kushare</span>
+      <h1>Fungua maktaba yote kwa kushare</h1>
+      <p>WalimuShare TZ ni jamii ya kusaidiana. Kila mwalimu hushare resources {{ required_shares }} kwanza kabla ya kufungua maktaba ya walimu wengine.</p>
+    </div>
+    <span class="unlock-big-ring" style="--p: {{ unlock_percent }};">
+      <span>{{ unlock_percent }}%</span>
+      <small>{{ profile.approved_share_count }}/{{ required_shares }}</small>
+    </span>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell unlock-grid">
+    <div class="unlock-main">
+      <div class="unlock-state-card {% if profile.is_unlocked %}is-unlocked{% endif %}">
+        {% if profile.is_unlocked %}
+        <span class="unlocked-icon big"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <h2>Umefungua maktaba yote! 🎉</h2>
+        <p>Umeshare resources {{ profile.approved_share_count }}. Unaweza kuona na kupakua kila resource iliyosharewa na walimu wengine.</p>
+        <div class="unlock-actions">
+          <a class="btn btn-primary btn-lg" href="{% url 'hub:dashboard' %}">Rudi dashibodi</a>
+          <a class="btn btn-ghost btn-lg" href="{% url 'hub:search' %}">Chunguza maktaba</a>
+        </div>
+        {% else %}
+        <span class="locked-icon big">
+          <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        </span>
+        <h2>Bado unahitaji resources {{ shares_needed }}</h2>
+        <p>Umeshare resources {{ profile.approved_share_count }} kati ya {{ required_shares }}. Share {{ shares_needed }} zaidi kufungua maktaba yote ya walimu wa Tanzania.</p>
+        <div class="progress-track progress-track-lg"><span style="width: {{ unlock_percent }}%;"></span></div>
+        <div class="unlock-steps">
+          {% for i in "123"|make_list %}
+          <div class="unlock-step {% if forloop.counter <= profile.approved_share_count %}is-done{% endif %}">
+            <span class="step-dot">{% if forloop.counter <= profile.approved_share_count %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+            <div><strong>Share ya {{ forloop.counter }}</strong><small>{% if forloop.counter <= profile.approved_share_count %}Imekamilika{% else %}Inasubiri{% endif %}</small></div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="unlock-actions">
+          <a class="btn btn-primary btn-lg" href="{% url 'hub:resource_create' %}">Shiriki resource sasa</a>
+          <a class="btn btn-ghost btn-lg" href="{% url 'hub:my_resources' %}">Resources zangu</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <section class="section-block">
+        <div class="section-head section-head-compact">
+          <div><span class="eyebrow">Historia yako</span><h2>Resources ulizoshare</h2></div>
+          <a href="{% url 'hub:my_resources' %}" class="link-arrow">Zote <span>→</span></a>
+        </div>
+        <div class="mini-table">
+          {% for resource in recent %}
+          <a class="mini-table-row" href="{% url 'hub:resource_detail' resource.pk %}">
+            <span class="mini-list-icon" style="--c: {{ resource.subject.color }}; --soft: {{ resource.subject.color_soft }};">{% subject_icon resource.subject.icon %}</span>
+            <span class="mini-table-main">
+              <strong>{{ resource.title }}</strong>
+              <small>{{ resource.subject.name }} • {{ resource.form_label }} • {{ resource.created_at|date:"d/m/Y" }}</small>
+            </span>
+            <span class="badge badge-{{ resource.kind }}">{{ resource.kind_label }}</span>
+            <span class="pill pill-green">Imechapishwa</span>
+          </a>
+          {% empty %}
+          <div class="empty-panel empty-panel-sm">
+            <h3>Bado hujashare resource</h3>
+            <p>Anza na paper au notes moja leo.</p>
+            <a class="btn btn-primary" href="{% url 'hub:resource_create' %}">Shiriki resource</a>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="unlock-side">
+      <section class="side-card">
+        <h3 class="side-title">Kwa nini tunafanya hivi?</h3>
+        <p>Ili maktaba iwe hai, kila mwalimu anayeingia lazima achangie kwanza. Hii inazuia mfumo usiwe wa kupakua tu bila kutoa.</p>
+        <ul class="tips-list">
+          <li>Share paper au notes yoyote — hata moja ya zamani.</li>
+          <li>Resources zote unazoshare zinaonekana kwa jina lako, shule, wilaya na mkoa.</li>
+          <li>AI marking scheme hutengenezwa bure kwa kila paper.</li>
+          <li>Unaweza kufuta resource yako wakati wowote.</li>
+        </ul>
+      </section>
+      <section class="side-card side-card-dark">
+        <span class="side-spark">✦</span>
+        <h3>Huna paper ya kushare?</h3>
+        <p>Notes za darasa, mwongozo wa mada, au paper ya mtihani wa nyuma — vyote vinafaa.</p>
+        <a class="btn btn-accent btn-block" href="{% url 'hub:resource_create' %}?kind=notes">Shiriki notes</a>
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}

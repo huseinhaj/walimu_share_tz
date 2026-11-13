@@ -1,0 +1,16 @@
+{% load hub_extras %}
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="Kurasa">
+  {% if page_obj.has_previous %}
+  <a href="?{% url_replace page=page_obj.previous_page_number %}" class="page-btn">← Nyuma</a>
+  {% else %}
+  <span class="page-btn is-disabled">← Nyuma</span>
+  {% endif %}
+  <span class="page-info">Ukurasa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a href="?{% url_replace page=page_obj.next_page_number %}" class="page-btn">Mbele →</a>
+  {% else %}
+  <span class="page-btn is-disabled">Mbele →</span>
+  {% endif %}
+</nav>
+{% endif %}

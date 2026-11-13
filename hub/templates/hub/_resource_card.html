@@ -1,0 +1,42 @@
+{% load hub_extras %}
+<article class="resource-card" style="--c: {{ resource.subject.color }}; --soft: {{ resource.subject.color_soft }};">
+  <div class="resource-card-top">
+    <span class="res-subject">
+      <span class="res-subject-icon">{% subject_icon resource.subject.icon %}</span>
+      {{ resource.subject.name }}
+    </span>
+    <span class="badge badge-{{ resource.kind }}">{{ resource.kind_label }}</span>
+  </div>
+
+  <h3 class="resource-title"><a href="{% url 'hub:resource_detail' resource.pk %}">{{ resource.title }}</a></h3>
+  <p class="resource-desc">{{ resource.description|default:"Mwalimu ameshare resource hii kwa jamii ya walimu."|truncatechars:112 }}</p>
+
+  <div class="resource-teacher">
+    <span class="avatar avatar-xs">{{ resource.teacher.initials }}</span>
+    <div class="resource-teacher-text">
+      <strong>{{ resource.teacher.full_name }}</strong>
+      <small>{{ resource.teacher.school_display }}</small>
+      <small class="resource-location">{{ resource.teacher.district_display }} • {{ resource.teacher.region_display }}</small>
+    </div>
+  </div>
+
+  <div class="resource-foot">
+    <span class="res-form">{{ resource.form_label }}</span>
+    <span class="res-file">{{ resource.file_extension }}{% if resource.file_size %} • {{ resource.file_size|filesizeformat }}{% endif %}</span>
+    <span class="res-stat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      {{ resource.view_count }}
+    </span>
+    {% if not profile or resource|is_locked:profile %}
+    <span class="res-lock" title="Huwezi kufungua bado">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      Imefungwa
+    </span>
+    {% else %}
+    <span class="res-open" title="Umesha fungua">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></svg>
+      Wazi
+    </span>
+    {% endif %}
+  </div>
+</article>

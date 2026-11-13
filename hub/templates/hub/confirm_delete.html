@@ -1,0 +1,25 @@
+{% extends "hub/base.html" %}
+{% load hub_extras %}
+{% block title %}Futa resource — WalimuShare TZ{% endblock %}
+{% block body_class %}confirm-page{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="shell confirm-shell">
+    <div class="confirm-card">
+      <span class="confirm-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      </span>
+      <h1>Futa resource hii?</h1>
+      <p>Unakaribia kufuta <strong>{{ resource.title }}</strong> ({{ resource.subject.name }} • {{ resource.form_label }}). Kitendo hiki hakiwezi kutenduliwa na marking scheme yake itafutwa pia.</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="confirm-actions">
+          <a class="btn btn-ghost" href="{% url 'hub:resource_detail' resource.pk %}">Ghairi</a>
+          <button class="btn btn-danger" type="submit">Ndiyo, futa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

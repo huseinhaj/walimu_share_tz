@@ -1,0 +1,156 @@
+{% load static hub_extras %}
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="WalimuShare TZ — jukwaa la walimu wa O-Level Tanzania kushare notes, papers na marking schemes za AI.">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'hub/css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="page-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="{% url 'hub:landing' %}" aria-label="WalimuShare TZ nyumbani">
+        <span class="brand-mark">W</span>
+        <span class="brand-text">WalimuShare <em>TZ</em></span>
+      </a>
+
+      {% if user.is_authenticated %}
+      <nav class="nav-links" aria-label="Menyu kuu">
+        <a href="{% url 'hub:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">Dashibodi</a>
+        <a href="{% url 'hub:my_resources' %}" class="{% if request.resolver_match.url_name == 'my_resources' %}is-active{% endif %}">Maktaba yangu</a>
+        <a href="{% url 'hub:resource_create' %}" class="{% if request.resolver_match.url_name == 'resource_create' %}is-active{% endif %}">Shiriki</a>
+      </nav>
+
+      <form class="nav-search" action="{% url 'hub:search' %}" method="get" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Tafuta paper, notes, mwalimu..." aria-label="Tafuta">
+      </form>
+
+      <div class="nav-actions">
+        <a class="icon-btn" href="{% url 'hub:resource_create' %}" title="Shiriki resource">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </a>
+        <div class="user-menu">
+          <button class="user-trigger" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false">
+            <span class="avatar avatar-sm">{{ teacher_profile.initials|default:"WT" }}</span>
+            <span class="user-trigger-text">
+              <strong>{{ teacher_profile.full_name|default:user.email|truncatechars:24 }}</strong>
+              <small>{{ teacher_profile.school_display|default:"Kamilisha profile"|truncatechars:26 }}</small>
+            </span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="user-dropdown" data-menu>
+            <div class="dropdown-head">
+              <span class="avatar">{{ teacher_profile.initials|default:"WT" }}</span>
+              <div>
+                <strong>{{ teacher_profile.full_name|default:user.email }}</strong>
+                <small>{{ teacher_profile.location_display|default:"Weka mkoa na wilaya" }}</small>
+              </div>
+            </div>
+            <a href="{% url 'hub:profile' %}">Profile yangu</a>
+            <a href="{% url 'hub:my_resources' %}">Resources zangu</a>
+            <a href="{% url 'hub:unlock' %}">Hali ya kufungua</a>
+            {% if user.is_staff %}<a href="/admin/">Usimamizi</a>{% endif %}
+            <a href="{{ legacy_system_url }}" target="_blank" rel="noopener">Mfumo mkuu ↗</a>
+            <form method="post" action="{% url 'hub:logout' %}">{% csrf_token %}
+              <button type="submit" class="dropdown-logout">Toka</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <nav class="nav-links" aria-label="Menyu kuu">
+        <a href="#masomo">Masomo</a>
+        <a href="#jinsi">Jinsi inavyofanya kazi</a>
+        <a href="#kuhusu">Kuhusu</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="{% url 'hub:login' %}">Ingia</a>
+        <a class="btn btn-primary" href="{% url 'hub:register' %}">Anza bure</a>
+      </div>
+      {% endif %}
+
+      <button class="menu-toggle" type="button" data-mobile-toggle aria-label="Fungua menyu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <div class="mobile-menu" data-mobile-menu>
+      {% if user.is_authenticated %}
+        <a href="{% url 'hub:dashboard' %}">Dashibodi</a>
+        <a href="{% url 'hub:my_resources' %}">Maktaba yangu</a>
+        <a href="{% url 'hub:resource_create' %}">Shiriki resource</a>
+        <a href="{% url 'hub:profile' %}">Profile</a>
+        <a href="{% url 'hub:unlock' %}">Hali ya kufungua</a>
+        <form method="post" action="{% url 'hub:logout' %}">{% csrf_token %}<button type="submit">Toka</button></form>
+      {% else %}
+        <a href="{% url 'hub:login' %}">Ingia</a>
+        <a href="{% url 'hub:register' %}">Anza bure</a>
+        <a href="#masomo">Masomo</a>
+        <a href="#jinsi">Jinsi inavyofanya kazi</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="toast-stack" aria-live="polite">
+    {% for message in messages %}
+    <div class="toast toast-{{ message.tags|default:'info' }}">
+      <span class="toast-dot"></span>
+      <p>{{ message }}</p>
+      <button type="button" data-toast-close aria-label="Funga">&times;</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="footer">
+    <div class="shell footer-grid">
+      <div>
+        <a class="brand brand-footer" href="{% url 'hub:landing' %}">
+          <span class="brand-mark">W</span>
+          <span class="brand-text">WalimuShare <em>TZ</em></span>
+        </a>
+        <p>Jukwaa huria la walimu wa O-Level Tanzania. Shiriki notes na papers, pata marking scheme ya AI, na saidia mwalimu mwenzako.</p>
+      </div>
+      <div>
+        <h4>Jukwaa</h4>
+        <a href="{% url 'hub:dashboard' %}">Masomo</a>
+        <a href="{% url 'hub:search' %}">Tafuta</a>
+        <a href="{% url 'hub:resource_create' %}">Shiriki</a>
+        <a href="{% url 'hub:unlock' %}">Kanuni za kufungua</a>
+      </div>
+      <div>
+        <h4>Walimu</h4>
+        <a href="{% url 'hub:register' %}">Jiunge bure</a>
+        <a href="{% url 'hub:profile' %}">Profile yako</a>
+        <a href="{% url 'hub:my_resources' %}">Resources zako</a>
+      </div>
+      <div>
+        <h4>Muunganisho</h4>
+        <a href="{{ legacy_system_url }}" target="_blank" rel="noopener">{{ legacy_system_name }} ↗</a>
+        <a href="{% url 'hub:health' %}">Hali ya mfumo</a>
+        <p class="footer-note">WalimuShare TZ inajitegemea lakini inaunganishwa na {{ legacy_system_name }} kwa taarifa za shule na walimu.</p>
+      </div>
+    </div>
+    <div class="shell footer-bottom">
+      <span>&copy; {% now "Y" %} WalimuShare TZ. Imetengenezwa kwa ajili ya walimu wa Tanzania.</span>
+      <span>Shiriki. Jifunze. Endeleza.</span>
+    </div>
+  </footer>
+
+  <script src="{% static 'hub/js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

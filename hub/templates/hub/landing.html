@@ -1,0 +1,192 @@
+{% extends "hub/base.html" %}
+{% load hub_extras %}
+{% block title %}WalimuShare TZ — Notes, Papers na AI Marking Schemes kwa Walimu wa O-Level{% endblock %}
+{% block body_class %}landing{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="shell hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow eyebrow-light"><span class="live-dot"></span> Jukwaa la walimu wa Tanzania</span>
+      <h1>Notes na papers za kila somo, <span class="grad-text">kutoka walimu wa Tanzania nzima.</span></h1>
+      <p class="hero-lead">
+        WalimuShare TZ ni nyumbani kwa walimu wa O-Level. Shiriki papers na notes zako,
+        fungua maktaba ya walimu wenzako, na AI itengeneze marking scheme kwa sekunde chache.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-accent btn-lg" href="{% url 'hub:register' %}">Anza kushare bure</a>
+        <a class="btn btn-glass btn-lg" href="{% url 'hub:login' %}">Ingia kwenye akaunti</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>{{ stats.resources }}</strong><span>Resources zilizosharewa</span></div>
+        <div><strong>{{ stats.subjects }}</strong><span>Masomo ya O-Level</span></div>
+        <div><strong>{{ stats.teachers }}</strong><span>Walimu waliojiunga</span></div>
+        <div><strong>{{ stats.regions }}</strong><span>Mikoa</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-orb hero-orb-a"></div>
+      <div class="hero-orb hero-orb-b"></div>
+      <div class="float-card float-card-a">
+        <div class="float-card-head">
+          <span class="mini-subject mini-chem">{% subject_icon "flask" %}</span>
+          <div><strong>Chemistry Mock 2026</strong><small>Kigoma • Kigoma Mc</small></div>
+          <span class="mini-badge">Paper</span>
+        </div>
+        <div class="mini-lines"><span></span><span></span><span></span></div>
+        <div class="mini-foot"><span class="avatar avatar-xs">NM</span> Neema J. Mushi <em>imesharewa</em></div>
+      </div>
+
+      <div class="float-card float-card-b">
+        <div class="ai-glow"></div>
+        <div class="float-card-head">
+          <span class="mini-subject mini-ai">✦</span>
+          <div><strong>AI Marking Scheme</strong><small>Imetengenezwa kwa sekunde 8</small></div>
+          <span class="mini-badge mini-badge-green">Tayari</span>
+        </div>
+        <div class="scheme-preview">
+          <span class="scheme-row"><b>1(a)</b> Ionic, covalent, metallic <i>6</i></span>
+          <span class="scheme-row"><b>1(b)</b> Giant ionic lattice... <i>4</i></span>
+          <span class="scheme-row"><b>2(a)</b> CaCO₃ + 2HCl → ... <i>4</i></span>
+          <span class="scheme-row"><b>2(b)</b> 0.1 × 22.4 = 2.24 dm³ <i>6</i></span>
+        </div>
+        <div class="mini-foot"><span class="ai-pill">AI</span> Jumla ya alama: 60</div>
+      </div>
+
+      <div class="float-chip float-chip-a"><span class="chip-dot"></span> Form IV • 2026</div>
+      <div class="float-chip float-chip-b"><span class="chip-dot chip-dot-amber"></span> 3 shares = maktaba yote</div>
+      <div class="float-chip float-chip-c"><span class="chip-dot chip-dot-blue"></span> Mikoa {{ stats.regions }}</div>
+    </div>
+  </div>
+
+  <div class="hero-marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Chemistry</span><i>•</i><span>Physics</span><i>•</i><span>Biology</span><i>•</i><span>Mathematics</span><i>•</i><span>Geography</span><i>•</i><span>Kiswahili</span><i>•</i><span>English</span><i>•</i><span>History</span><i>•</i><span>Civics</span><i>•</i><span>Book Keeping</span><i>•</i><span>Agriculture</span><i>•</i><span>Computer Studies</span><i>•</i>
+      <span>Chemistry</span><i>•</i><span>Physics</span><i>•</i><span>Biology</span><i>•</i><span>Mathematics</span><i>•</i><span>Geography</span><i>•</i><span>Kiswahili</span><i>•</i><span>English</span><i>•</i><span>History</span><i>•</i><span>Civics</span><i>•</i><span>Book Keeping</span><i>•</i><span>Agriculture</span><i>•</i><span>Computer Studies</span><i>•</i>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="masomo">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Maktaba ya masomo</span>
+        <h2>Chagua somo lako. Kila somo lina rangi na ikoni yake.</h2>
+      </div>
+      <p>Masomo yote ya O-Level yapo hapa — kutoka Chemistry hadi Fine Art. Bonyeza card yoyote kuona papers na notes zilizosharewa na walimu wa Tanzania.</p>
+    </div>
+    <div class="subject-grid">
+      {% for subject in subjects %}
+        {% include "hub/_subject_card.html" %}
+      {% empty %}
+        <p class="empty-state">Masomo bado hayajawekwa. Endesha <code>python manage.py seed_subjects</code>.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint" id="jinsi">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Jinsi inavyofanya kazi</span>
+        <h2>Shiriki kwanza. Fungua maktaba. Pata marking scheme.</h2>
+      </div>
+      <p>Walimu hushare kwa hiyari na hupata faida mara moja. Hakuna malipo, hakuna usajili wa kulazimisha, ni walimu kusaidiana.</p>
+    </div>
+    <div class="steps-grid">
+      <article class="step-card">
+        <span class="step-num">01</span>
+        <span class="step-icon step-icon-green">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        <h3>Shiriki paper au notes</h3>
+        <p>Pakia PDF, DOCX au picha. Weka somo, form, mwaka na aina ya mtihani. Jina lako, shule, wilaya na mkoa vinaonekana kwa heshima.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-num">02</span>
+        <span class="step-icon step-icon-amber">
+          <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></svg>
+        </span>
+        <h3>Fungua maktaba yote</h3>
+        <p>Baada ya kushare resources 3, unaona na kupakua papers na notes zote zilizosharewa na walimu wengine Tanzania nzima.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-num">03</span>
+        <span class="step-icon step-icon-blue">
+          <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+        </span>
+        <h3>AI hutengeneza marking scheme</h3>
+        <p>Kila paper unaposhare, AI husoma maswali na kutengeneza marking scheme kamili — section, alama, majibu na mwongozo wa usahihishaji.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Mpya zaidi</span>
+        <h2>Kutoka kwa walimu wenzako</h2>
+      </div>
+      <a href="{% url 'hub:search' %}" class="link-arrow">Tafuta resources zote <span>→</span></a>
+    </div>
+    <div class="resource-grid">
+      {% for resource in recent %}
+        {% include "hub/_resource_card.html" %}
+      {% empty %}
+        <p class="empty-state">Hakuna resource bado. Kuwa mwalimu wa kwanza kushare!</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark" id="kuhusu">
+  <div class="shell trust-grid">
+    <div>
+      <span class="eyebrow eyebrow-light">Kwa nini WalimuShare TZ</span>
+      <h2>Uwazi wa mwalimu, shule na mkoa. Na AI inayosaidia usahihishaji.</h2>
+      <p>Kila resource ina jina la mwalimu aliyeshare, shule yake, wilaya na mkoa. Hii inajenga imani na heshima — kama vile unavyoshare kwenye group la WhatsApp la walimu, lakini kwa mpangilio wa kitaalamu.</p>
+      <a class="btn btn-accent btn-lg" href="{% url 'hub:register' %}">Jiunge na walimu wa Tanzania</a>
+    </div>
+    <div class="trust-cards">
+      <article class="trust-card">
+        <span class="trust-icon">📍</span>
+        <h3>Mwalimu anaonekana</h3>
+        <p>Jina, shule, wilaya na mkoa wa aliyeshare — kwa kila paper na notes.</p>
+      </article>
+      <article class="trust-card">
+        <span class="trust-icon">🤖</span>
+        <h3>Marking scheme ya AI</h3>
+        <p>Pakia paper, AI itengeneze majibu na mgawanyo wa alama kwa Kiswahili.</p>
+      </article>
+      <article class="trust-card">
+        <span class="trust-icon">🤝</span>
+        <h3>Kushare kwa haki</h3>
+        <p>Kila mwalimu anashare angalau resources 3 kabla ya kufungua maktaba yote.</p>
+      </article>
+      <article class="trust-card">
+        <span class="trust-icon">🇹🇿</span>
+        <h3>Kwa Tanzania nzima</h3>
+        <p>Kutoka Kigoma hadi Dar es Salaam — mikoa na wilaya zote zipo.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="shell cta-band-inner">
+    <div>
+      <h2>Uko tayari kusaidia mwalimu mwenzako leo?</h2>
+      <p>Shiriki paper moja au notes moja. Maktaba ya walimu wa Tanzania inakusubiri.</p>
+    </div>
+    <div class="cta-band-actions">
+      <a class="btn btn-dark btn-lg" href="{% url 'hub:register' %}">Anza bure</a>
+      <a class="btn btn-outline-dark btn-lg" href="{% url 'hub:login' %}">Nina akaunti</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
