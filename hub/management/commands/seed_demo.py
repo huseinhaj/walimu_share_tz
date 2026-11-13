@@ -416,6 +416,7 @@ class Command(BaseCommand):
             raise CommandError("Hakuna masomo. Kwanza endesha: python manage.py seed_subjects")
 
         created_count = 0
+        repaired_count = 0
         for index, data in enumerate(DEMO):
             region = Region.objects.filter(name=data["region"]).first()
             district = District.objects.filter(
@@ -449,11 +450,36 @@ class Command(BaseCommand):
             profile.subjects_taught.set(Subject.objects.filter(name__in=data["subjects"]))
 
             for resource_index, resource_data in enumerate(data["resources"]):
-                if Resource.objects.filter(
-                    teacher=profile, title=resource_data["title"]
-                ).exists():
-                    continue
                 subject = Subject.objects.get(name=resource_data["subject"])
+                existing = Resource.objects.filter(
+                    teacher=profile, title=resource_data["title"]
+                ).first()
+                if existing:
+                    if existing.file and existing.file.storage.exists(existing.file.name):
+                        continue
+                    pdf = make_pdf(
+                        resource_data["title"],
+                        f"{subject.name} • {resource_data['description']}",
+                        resource_data["lines"],
+                    )
+                    existing.file.save(
+                        f"{subject.slug}-{resource_index}.pdf",
+                        ContentFile(pdf),
+                        save=False,
+                    )
+                    existing.original_filename = resource_data["title"] + ".pdf"
+                    existing.file_size = len(pdf)
+                    existing.file_ext = "pdf"
+                    existing.save(
+                        update_fields=[
+                            "file",
+                            "original_filename",
+                            "file_size",
+                            "file_ext",
+                        ]
+                    )
+                    repaired_count += 1
+                    continue
                 pdf = make_pdf(
                     resource_data["title"],
                     f"{subject.name} • {resource_data['description']}",
@@ -494,7 +520,7 @@ class Command(BaseCommand):
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"Demo resources created: {created_count}. "
+                f"Demo resources created: {created_count}, media repaired: {repaired_count}. "
                 f"Login: neema@walimushare.tz / {DEMO_PASSWORD} (unlocked) • "
                 f"juma@walimushare.tz / {DEMO_PASSWORD} (locked demo)"
             )
