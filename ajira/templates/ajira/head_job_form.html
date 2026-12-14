@@ -1,0 +1,130 @@
+{% extends "hub/base.html" %}
+{% load static %}
+{% block title %}{% if editing %}Hariri tangazo{% else %}Tangazo jipya{% endif %} — {{ head.school_name }}{% endblock %}
+{% block body_class %}ajira-page ajira-head{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'ajira/ajira.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="shell page-head-inner">
+    <div>
+      <span class="eyebrow">MwalimuConnect • {{ head.school_name }}</span>
+      <h1>{% if editing %}Hariri tangazo{% else %}Andika tangazo jipya{% endif %}</h1>
+      <p>Jaza taarifa za kazi. Walimu waliothibitishwa wataona tangazo na kuomba.</p>
+    </div>
+    <div class="page-head-actions">
+      <a class="btn btn-ghost" href="{% url 'ajira:head_dashboard' head.token %}">← Dashibodi</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <form class="form-card" method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+
+      <div class="form-card-head">
+        <span class="form-step">📢</span>
+        <div>
+          <h2>Taarifa za tangazo</h2>
+          <p>Shule: {{ head.school_name }} • {{ head.location_display }}</p>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="{{ form.subject.id_for_label }}">Somo <span>*</span></label>
+          {{ form.subject }}
+          {% if form.subject.errors %}<div class="field-error">{{ form.subject.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.title.id_for_label }}">Kichwa cha tangazo <span>*</span></label>
+          {{ form.title }}
+          {% if form.title.errors %}<div class="field-error">{{ form.title.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.level.id_for_label }}">Ngazi <span>*</span></label>
+          {{ form.level }}
+          {% if form.level.errors %}<div class="field-error">{{ form.level.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.classes.id_for_label }}">Madarasa</label>
+          {{ form.classes }}
+          {% if form.classes.errors %}<div class="field-error">{{ form.classes.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.region.id_for_label }}">Mkoa <span>*</span></label>
+          {{ form.region }}
+          {% if form.region.errors %}<div class="field-error">{{ form.region.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.district.id_for_label }}">Wilaya</label>
+          {{ form.district }}
+          {% if form.district.errors %}<div class="field-error">{{ form.district.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.employment_type.id_for_label }}">Aina ya ajira <span>*</span></label>
+          {{ form.employment_type }}
+          {% if form.employment_type.errors %}<div class="field-error">{{ form.employment_type.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.salary_period.id_for_label }}">Kipindi cha mshahara</label>
+          {{ form.salary_period }}
+          {% if form.salary_period.errors %}<div class="field-error">{{ form.salary_period.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.salary_min.id_for_label }}">Mshahara wa chini (TSh)</label>
+          {{ form.salary_min }}
+          {% if form.salary_min.errors %}<div class="field-error">{{ form.salary_min.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.salary_max.id_for_label }}">Mshahara wa juu (TSh)</label>
+          {{ form.salary_max }}
+          {% if form.salary_max.errors %}<div class="field-error">{{ form.salary_max.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.start_date.id_for_label }}">Tarehe ya kuanza</label>
+          {{ form.start_date }}
+          {% if form.start_date.errors %}<div class="field-error">{{ form.start_date.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.expires_on.id_for_label }}">Tangazo linafungwa <span>*</span></label>
+          {{ form.expires_on }}
+          {% if form.expires_on.errors %}<div class="field-error">{{ form.expires_on.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.max_applicants.id_for_label }}">Kikomo cha waombaji</label>
+          {{ form.max_applicants }}
+          {% if form.max_applicants.errors %}<div class="field-error">{{ form.max_applicants.errors }}</div>{% endif %}
+        </div>
+        <div class="field field-span-2">
+          <label for="{{ form.description.id_for_label }}">Maelezo ya kazi</label>
+          {{ form.description }}
+          {% if form.description.errors %}<div class="field-error">{{ form.description.errors }}</div>{% endif %}
+        </div>
+        <div class="field field-span-2">
+          <label for="{{ form.requirements.id_for_label }}">Mahitaji / sifa</label>
+          {{ form.requirements }}
+          {% if form.requirements.errors %}<div class="field-error">{{ form.requirements.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn-ghost" href="{% url 'ajira:head_dashboard' head.token %}">Ghairi</a>
+        <button class="btn btn-primary" type="submit">{% if editing %}Hifadhi mabadiliko{% else %}Chapisha tangazo{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<datalist id="ajira-region-options">
+  {% for region in regions %}<option value="{{ region }}">{% endfor %}
+</datalist>
+<datalist id="ajira-district-options">
+  {% for district in districts %}<option value="{{ district }}">{% endfor %}
+</datalist>
+{% endblock %}

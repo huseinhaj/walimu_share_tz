@@ -1,0 +1,63 @@
+{% extends "hub/base.html" %}
+{% load static humanize %}
+{% block title %}Maombi yangu — Ajira | WalimuShare TZ{% endblock %}
+{% block body_class %}ajira-page{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'ajira/ajira.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="shell page-head-inner">
+    <div>
+      <span class="eyebrow">MwalimuConnect</span>
+      <h1>Maombi yangu</h1>
+      <p>Fuatilia maombi uliyotuma kwa shule. Mkuu wa shule akikuchagua, atapigiwa simu na msimamizi.</p>
+    </div>
+    <div class="page-head-actions">
+      <a class="btn btn-primary" href="{% url 'ajira:job_list' %}">Tafuta tangazo lingine</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    {% if applications %}
+    <div class="application-list">
+      {% for application in applications %}
+      <article class="application-card">
+        <div class="application-main">
+          <span class="badge badge-notes">{{ application.job_post.subject_name }}</span>
+          <h3><a href="{% url 'ajira:job_detail' application.job_post.pk %}">{{ application.job_post.title }}</a></h3>
+          <p class="job-school">🏫 {{ application.job_post.school_head.school_name }}</p>
+          <p class="job-loc">📍 {{ application.job_post.location_display|default:"Eneo halijatajwa" }}</p>
+          <p class="muted-note">Ulituma {{ application.created_at|date:"d M Y, H:i" }}</p>
+        </div>
+        <div class="application-side">
+          {% if application.status == 'hired' %}<span class="pill pill-green">Ameajiriwa</span>
+          {% elif application.status == 'shortlisted' %}<span class="pill pill-amber">Mahojiano</span>
+          {% elif application.status == 'rejected' %}<span class="pill pill-red">Hakuchaguliwa</span>
+          {% elif application.status == 'withdrawn' %}<span class="pill pill-slate">Umeondoa</span>
+          {% else %}<span class="pill pill-slate">Inasubiri</span>{% endif %}
+          {% if application.status == 'new' or application.status == 'shortlisted' %}
+          <form method="post" action="{% url 'ajira:withdraw_application' application.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-ghost btn-sm" type="submit">Ondoa ombi</button>
+          </form>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-panel">
+      <span class="empty-icon">📨</span>
+      <h3>Hujatuma ombi lolote</h3>
+      <p>Angalia matangazo ya walimu na tuma ombi lako la kwanza.</p>
+      <a class="btn btn-primary" href="{% url 'ajira:job_list' %}">Ona matangazo</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% load humanize %}
+<article class="job-card">
+  <div class="job-card-top">
+    <span class="badge badge-notes">{{ job.subject_name }}</span>
+    {% if job.is_open %}
+    <span class="pill pill-green">Wazi</span>
+    {% elif job.is_expired %}
+    <span class="pill pill-slate">Muda umeisha</span>
+    {% else %}
+    <span class="pill pill-slate">{{ job.get_status_display }}</span>
+    {% endif %}
+  </div>
+  <h3><a href="{% url 'ajira:job_detail' job.pk %}">{{ job.title }}</a></h3>
+  <p class="job-school">🏫 {{ job.school_head.school_name }}</p>
+  <p class="job-loc">📍 {{ job.location_display|default:"Eneo halijatajwa" }}</p>
+  <div class="job-tags">
+    {% if job.classes %}<span>{{ job.classes }}</span>{% endif %}
+    <span>{{ job.get_employment_type_display }}</span>
+  </div>
+  <div class="job-card-foot">
+    <strong>{{ job.salary_display }}</strong>
+    <span class="muted-note">{{ job.applicant_total|intcomma }} waombaji</span>
+  </div>
+  <div class="job-card-actions">
+    <span class="muted-note">Inafungwa {{ job.expires_on|date:"d M Y" }}</span>
+    <a class="btn btn-soft btn-sm" href="{% url 'ajira:job_detail' job.pk %}">Ona tangazo →</a>
+  </div>
+</article>

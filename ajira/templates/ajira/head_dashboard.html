@@ -1,0 +1,117 @@
+{% extends "hub/base.html" %}
+{% load static humanize %}
+{% block title %}Dashibodi ya mkuu — {{ head.school_name }}{% endblock %}
+{% block body_class %}ajira-page ajira-head{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'ajira/ajira.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash-hero">
+  <div class="shell dash-hero-inner">
+    <div>
+      <span class="eyebrow eyebrow-light">MwalimuConnect • Mkuu wa shule</span>
+      <h1>{{ head.school_name }}</h1>
+      <p>{{ head.name }} ({{ head.title }}) • {{ head.location_display|default:"Eneo halijatajwa" }}</p>
+    </div>
+    <div class="dash-hero-actions">
+      <a class="btn btn-accent" href="{% url 'ajira:head_job_create' head.token %}">+ Andika tangazo</a>
+    </div>
+  </div>
+</section>
+
+<div class="shell ajira-head-body">
+  <div class="stat-strip">
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-green">📢</span>
+      <div><strong>{{ stats.posts }}</strong><span>Matangazo yote</span></div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-amber">🟢</span>
+      <div><strong>{{ stats.open }}</strong><span>Yaliyo wazi</span></div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-blue">👥</span>
+      <div><strong>{{ stats.applicants }}</strong><span>Waombaji</span></div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-purple">✅</span>
+      <div><strong>{{ stats.hired }}</strong><span>Walioajiriwa</span></div>
+    </div>
+  </div>
+
+  <section class="head-link-card">
+    <div>
+      <h2 class="side-title">Link yako ya kipekee</h2>
+      <p class="muted-note">Tumia link hii kuingia kwenye dashibodi yako wakati wowote. Usiishare na mtu asiyekutuma — mtu mwenye link anaweza kuandika matangazo kwa niaba ya shule.</p>
+    </div>
+    <div class="copy-row">
+      <input class="field-input" id="head-link-input" type="text" value="{{ head_url }}" readonly onclick="this.select()">
+      <button class="btn btn-soft" type="button" data-copy-target="head-link-input">Nakili link</button>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="section-head section-head-compact">
+      <div>
+        <span class="eyebrow">Matangazo</span>
+        <h2>Matangazo ya shule yako</h2>
+      </div>
+      <a class="btn btn-primary btn-sm" href="{% url 'ajira:head_job_create' head.token %}">+ Tangazo jipya</a>
+    </div>
+
+    {% if posts %}
+    <div class="head-post-list">
+      {% for post in posts %}
+      <article class="head-post-row">
+        <div class="head-post-main">
+          <span class="badge badge-notes">{{ post.subject_name }}</span>
+          {% if post.is_open %}<span class="pill pill-green">Wazi</span>
+          {% elif post.is_expired %}<span class="pill pill-slate">Muda umeisha</span>
+          {% else %}<span class="pill pill-slate">{{ post.get_status_display }}</span>{% endif %}
+          <h3><a href="{% url 'ajira:head_job_detail' head.token post.pk %}">{{ post.title }}</a></h3>
+          <p class="muted-note">{{ post.location_display|default:"Eneo halijatajwa" }} • {{ post.get_employment_type_display }} • {{ post.salary_display }}</p>
+        </div>
+        <div class="head-post-side">
+          <div class="head-post-count"><strong>{{ post.applicant_total|intcomma }}</strong><span>waombaji</span></div>
+          <a class="btn btn-soft btn-sm" href="{% url 'ajira:head_job_detail' head.token post.pk %}">Sima maombi</a>
+          <a class="btn btn-ghost btn-sm" href="{% url 'ajira:head_job_edit' head.token post.pk %}">Hariri</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-panel">
+      <span class="empty-icon">📝</span>
+      <h3>Bado hujaandika tangazo</h3>
+      <p>Andika tangazo la kwanza — walimu waliothibitishwa wataona na kuomba.</p>
+      <a class="btn btn-primary" href="{% url 'ajira:head_job_create' head.token %}">Andika tangazo</a>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll("[data-copy-target]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var input = document.getElementById(button.dataset.copyTarget);
+      if (!input) return;
+      input.select();
+      var text = input.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          button.textContent = "Imenakiliwa";
+          setTimeout(function () { button.textContent = "Nakili link"; }, 1800);
+        });
+      } else {
+        document.execCommand("copy");
+        button.textContent = "Imenakiliwa";
+        setTimeout(function () { button.textContent = "Nakili link"; }, 1800);
+      }
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,247 @@
+/* MwalimuConnect (Ajira) — inaendelea kutumia design system ya WalimuShare */
+
+.ajira-filter { gap: 14px; }
+.ajira-search { flex: 1; min-width: 220px; }
+.ajira-search .field-input { width: 100%; }
+
+.job-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+.job-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.job-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: var(--line-strong);
+}
+.job-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.job-card h3 { font-size: 1.08rem; line-height: 1.3; margin-top: 2px; }
+.job-card h3 a:hover { color: var(--brand-2); }
+.job-school { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); }
+.job-loc { font-size: 0.8rem; color: var(--muted); }
+.job-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.job-tags span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg-2);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.job-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.job-card-foot strong { font-family: var(--font-head); font-size: 0.92rem; color: var(--brand-2); }
+.job-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* ---- Tangazo detail ----------------------------------------------------- */
+.job-detail-badges { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 10px; }
+.job-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.job-main { display: grid; gap: 18px; min-width: 0; }
+.job-side { display: grid; gap: 16px; position: sticky; top: calc(var(--topbar) + 16px); }
+.job-detail-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+.job-detail-card h2 { font-size: 1.12rem; margin-bottom: 12px; }
+.job-detail-card h3 { font-size: 1rem; margin: 20px 0 8px; }
+.job-prose { color: #334155; font-size: 0.9rem; }
+.job-prose p { margin-bottom: 9px; }
+.job-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin: 18px 0 4px;
+}
+.job-meta-grid > div { background: #fff; padding: 12px 15px; }
+.job-meta-grid dt {
+  font-size: 0.67rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted-2);
+  font-weight: 600;
+}
+.job-meta-grid dd { margin: 3px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+.job-meta-grid dd a { color: var(--brand-2); }
+.job-school-card p { margin-bottom: 5px; }
+.job-status-big { margin: 12px 0; }
+.job-apply-card .side-title { margin-bottom: 8px; }
+.apply-profile {
+  display: grid;
+  gap: 2px;
+  background: var(--bg-2);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin: 12px 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.apply-profile strong { color: var(--ink); font-size: 0.88rem; }
+.apply-form { display: grid; gap: 12px; margin-top: 6px; }
+
+/* ---- Maombi ya mwalimu -------------------------------------------------- */
+.application-list { display: grid; gap: 14px; }
+.application-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.application-main { display: grid; gap: 4px; min-width: 0; }
+.application-main .badge { justify-self: start; }
+.application-main h3 { font-size: 1.04rem; }
+.application-main h3 a:hover { color: var(--brand-2); }
+.application-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
+
+/* ---- Dashibodi ya mkuu -------------------------------------------------- */
+.ajira-head-body { display: grid; gap: 24px; padding-top: 28px; padding-bottom: 20px; }
+.head-link-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  background: linear-gradient(120deg, #eef8f2, #fff 70%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+.head-link-card > div:first-child { max-width: 560px; }
+.copy-row { display: flex; gap: 8px; flex: 1; min-width: 280px; }
+.copy-row .field-input { flex: 1; font-size: 0.78rem; }
+.head-post-list { display: grid; gap: 12px; }
+.head-post-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+}
+.head-post-main { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
+.head-post-main h3 { flex-basis: 100%; font-size: 1.02rem; }
+.head-post-main h3 a:hover { color: var(--brand-2); }
+.head-post-main .muted-note { flex-basis: 100%; }
+.head-post-side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.head-post-count {
+  display: grid;
+  place-items: center;
+  min-width: 58px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand-2);
+}
+.head-post-count strong { font-family: var(--font-head); font-size: 1.05rem; line-height: 1; }
+.head-post-count span { font-size: 0.62rem; }
+.head-job-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 22px 0 16px;
+}
+.head-job-status-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---- Waombaji ----------------------------------------------------------- */
+.applicant-list { display: grid; gap: 14px; }
+.applicant-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.applicant-card.is-muted { opacity: 0.7; }
+.applicant-head { display: flex; align-items: center; gap: 12px; }
+.applicant-title { flex: 1; min-width: 0; }
+.applicant-title h3 { font-size: 1.06rem; }
+.applicant-title p { font-size: 0.79rem; color: var(--muted); }
+.applicant-meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px dashed var(--line);
+}
+.applicant-meta dt {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+  font-weight: 600;
+}
+.applicant-meta dd { margin: 2px 0 0; font-size: 0.82rem; font-weight: 600; word-break: break-word; }
+.applicant-meta dd a { color: var(--brand-2); }
+.applicant-message {
+  margin-top: 12px;
+  padding: 11px 14px;
+  background: var(--bg-2);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.applicant-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.applicant-buttons { display: flex; gap: 7px; flex-wrap: wrap; }
+.applicant-buttons form { margin: 0; }
+
+@media (max-width: 980px) {
+  .job-grid { grid-template-columns: repeat(2, 1fr); }
+  .job-layout { grid-template-columns: 1fr; }
+  .job-side { position: static; }
+  .applicant-meta { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .job-grid { grid-template-columns: 1fr; }
+  .job-meta-grid { grid-template-columns: repeat(2, 1fr); }
+  .application-card { flex-direction: column; }
+  .application-side { align-items: flex-start; }
+  .head-post-row { flex-direction: column; align-items: flex-start; }
+  .head-post-side { flex-wrap: wrap; }
+  .head-link-card { flex-direction: column; align-items: flex-start; }
+  .copy-row { min-width: 0; width: 100%; }
+  .applicant-head { flex-wrap: wrap; }
+  .applicant-meta { grid-template-columns: 1fr; }
+}

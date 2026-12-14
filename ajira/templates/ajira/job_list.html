@@ -1,0 +1,76 @@
+{% extends "hub/base.html" %}
+{% load static %}
+{% block title %}Ajira za walimu — WalimuShare TZ{% endblock %}
+{% block body_class %}ajira-page{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'ajira/ajira.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="shell page-head-inner">
+    <div>
+      <span class="eyebrow">MwalimuConnect • Ajira</span>
+      <h1>Matangazo ya walimu</h1>
+      <p>Shule zinatafuta walimu. Chagua tangazo linalokufaa, soma maelezo, na tuma ombi lako moja kwa moja kwa mkuu wa shule.</p>
+    </div>
+    <div class="page-head-actions">
+      {% if user.is_authenticated %}
+      <a class="btn btn-ghost" href="{% url 'ajira:my_applications' %}">Maombi yangu</a>
+      {% else %}
+      <a class="btn btn-ghost" href="{% url 'hub:login' %}?next={% url 'ajira:job_list' %}">Ingia kuomba</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <form class="filter-bar ajira-filter" method="get" role="search">
+      <div class="ajira-search">
+        <input class="field-input" type="search" name="q" value="{{ query }}" placeholder="Tafuta somo, shule, mkoa..." aria-label="Tafuta tangazo">
+      </div>
+      <div class="filter-selects">
+        <label>Mkoa
+          <select class="field-input field-input-sm" name="region">
+            <option value="">Mikoa yote</option>
+            {% for r in regions %}
+            <option value="{{ r }}" {% if r == selected_region %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Somo
+          <select class="field-input field-input-sm" name="subject">
+            <option value="">Masomo yote</option>
+            {% for s in subjects %}
+            <option value="{{ s.name }}" {% if s.name == selected_subject %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button class="btn btn-primary btn-sm" type="submit">Tafuta</button>
+        {% if query or selected_region or selected_subject %}
+        <a class="btn btn-soft btn-sm" href="{% url 'ajira:job_list' %}">Safisha</a>
+        {% endif %}
+      </div>
+    </form>
+
+    {% if jobs %}
+    <div class="job-grid">
+      {% for job in jobs %}
+        {% include "ajira/_job_card.html" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-panel">
+      <span class="empty-icon">📢</span>
+      <h3>Hakuna tangazo kwa sasa</h3>
+      <p>Hakuna tangazo linalolingana na kichujio chako. Rudi baadaye au safisha kichujio.</p>
+      <a class="btn btn-primary" href="{% url 'ajira:job_list' %}">Ona matango yote</a>
+    </div>
+    {% endif %}
+
+    {% include "hub/_pagination.html" %}
+  </div>
+</section>
+{% endblock %}

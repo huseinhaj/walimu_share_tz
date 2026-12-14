@@ -1,0 +1,119 @@
+{% extends "hub/base.html" %}
+{% load static %}
+{% block title %}{{ job.title }} — Maombi | {{ head.school_name }}{% endblock %}
+{% block body_class %}ajira-page ajira-head{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'ajira/ajira.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="shell page-head-inner">
+    <div>
+      <span class="eyebrow">MwalimuConnect • Maombi</span>
+      <div class="job-detail-badges">
+        <span class="badge badge-notes">{{ job.subject_name }}</span>
+        {% if job.is_open %}<span class="pill pill-green">Wazi</span>
+        {% elif job.is_expired %}<span class="pill pill-slate">Muda umeisha</span>
+        {% else %}<span class="pill pill-slate">{{ job.get_status_display }}</span>{% endif %}
+      </div>
+      <h1>{{ job.title }}</h1>
+      <p>{{ job.location_display|default:"Eneo halijatajwa" }} • {{ job.get_employment_type_display }} • {{ job.salary_display }}</p>
+    </div>
+    <div class="page-head-actions">
+      <a class="btn btn-ghost" href="{% url 'ajira:head_dashboard' head.token %}">← Dashibodi</a>
+      <a class="btn btn-soft" href="{% url 'ajira:head_job_edit' head.token job.pk %}">Hariri tangazo</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="stat-strip stat-strip-sm">
+      <div class="stat-card"><span class="stat-icon stat-icon-blue">👥</span><div><strong>{{ counts.total }}</strong><span>Waombaji</span></div></div>
+      <div class="stat-card"><span class="stat-icon stat-icon-amber">🆕</span><div><strong>{{ counts.new }}</strong><span>Wapya</span></div></div>
+      <div class="stat-card"><span class="stat-icon stat-icon-green">🎯</span><div><strong>{{ counts.shortlisted }}</strong><span>Mahojiano</span></div></div>
+      <div class="stat-card"><span class="stat-icon stat-icon-purple">✅</span><div><strong>{{ counts.hired }}</strong><span>Walioajiriwa</span></div></div>
+    </div>
+
+    <div class="head-job-toolbar">
+      <div>
+        <span class="muted-note">Tangazo linafungwa {{ job.expires_on|date:"d M Y" }} • Kikomo {{ job.max_applicants }} waombaji</span>
+      </div>
+      <div class="head-job-status-actions">
+        {% if job.status == 'active' %}
+        <form method="post" action="{% url 'ajira:head_job_status' head.token job.pk %}">
+          {% csrf_token %}<input type="hidden" name="status" value="closed">
+          <button class="btn btn-ghost btn-sm" type="submit">Funga tangazo</button>
+        </form>
+        <form method="post" action="{% url 'ajira:head_job_status' head.token job.pk %}">
+          {% csrf_token %}<input type="hidden" name="status" value="filled">
+          <button class="btn btn-soft btn-sm" type="submit">Weka kama imejazwa</button>
+        </form>
+        {% else %}
+        <form method="post" action="{% url 'ajira:head_job_status' head.token job.pk %}">
+          {% csrf_token %}<input type="hidden" name="status" value="active">
+          <button class="btn btn-soft btn-sm" type="submit">Weka wazi tena</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if applications %}
+    <div class="applicant-list">
+      {% for application in applications %}
+      <article class="applicant-card {% if application.status == 'withdrawn' %}is-muted{% endif %}">
+        <div class="applicant-head">
+          <span class="avatar avatar-sm">{{ application.full_name|slice:":1"|upper }}</span>
+          <div class="applicant-title">
+            <h3>{{ application.full_name }}</h3>
+            <p>{{ application.subjects|default:"Masomo hayajatajwa" }}</p>
+          </div>
+          {% if application.status == 'hired' %}<span class="pill pill-green">Ameajiriwa</span>
+          {% elif application.status == 'shortlisted' %}<span class="pill pill-amber">Mahojiano</span>
+          {% elif application.status == 'rejected' %}<span class="pill pill-red">Hakuchaguliwa</span>
+          {% elif application.status == 'withdrawn' %}<span class="pill pill-slate">Ameondoa</span>
+          {% else %}<span class="pill pill-slate">Jipya</span>{% endif %}
+        </div>
+
+        <dl class="applicant-meta">
+          <div><dt>Simu</dt><dd>{% if application.phone %}<a href="tel:{{ application.phone }}">{{ application.phone }}</a>{% else %}—{% endif %}</dd></div>
+          <div><dt>Barua pepe</dt><dd>{% if application.email %}<a href="mailto:{{ application.email }}">{{ application.email }}</a>{% else %}—{% endif %}</dd></div>
+          <div><dt>Eneo</dt><dd>{{ application.location_display|default:"—" }}</dd></div>
+          <div><dt>Uzoefu</dt><dd>{% if application.experience_years %}{{ application.experience_years }} miaka{% else %}{{ application.qualifications|default:"—" }}{% endif %}</dd></div>
+        </dl>
+
+        {% if application.message %}
+        <p class="applicant-message">“{{ application.message|linebreaksbr }}”</p>
+        {% endif %}
+
+        <div class="applicant-actions">
+          <span class="muted-note">Aliomba {{ application.created_at|date:"d M Y, H:i" }}</span>
+          <div class="applicant-buttons">
+            {% if application.status == 'new' %}
+            <form method="post" action="{% url 'ajira:head_application_action' head.token application.pk 'shortlist' %}">{% csrf_token %}<button class="btn btn-soft btn-xs" type="submit">Chagua kwa mahojiano</button></form>
+            {% endif %}
+            {% if application.status == 'new' or application.status == 'shortlisted' %}
+            <form method="post" action="{% url 'ajira:head_application_action' head.token application.pk 'hire' %}">{% csrf_token %}<button class="btn btn-primary btn-xs" type="submit">Ajiri</button></form>
+            <form method="post" action="{% url 'ajira:head_application_action' head.token application.pk 'reject' %}">{% csrf_token %}<button class="btn btn-ghost btn-xs" type="submit">Kataa</button></form>
+            {% endif %}
+            {% if application.status == 'hired' or application.status == 'rejected' %}
+            <form method="post" action="{% url 'ajira:head_application_action' head.token application.pk 'reset' %}">{% csrf_token %}<button class="btn btn-ghost btn-xs" type="submit">Weka jipya</button></form>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-panel">
+      <span class="empty-icon">📨</span>
+      <h3>Bado hakuna maombi</h3>
+      <p>Tangazo linaonekana kwa walimu. Maombi yatatokea hapa mara walimu wanapoomba.</p>
+      <a class="btn btn-ghost" href="{% url 'ajira:head_dashboard' head.token %}">Rudi dashibodi</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

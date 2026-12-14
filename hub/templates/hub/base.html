@@ -28,6 +28,7 @@
         <a href="{% url 'hub:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">Dashibodi</a>
         <a href="{% url 'hub:my_resources' %}" class="{% if request.resolver_match.url_name == 'my_resources' %}is-active{% endif %}">Maktaba yangu</a>
         <a href="{% url 'hub:resource_create' %}" class="{% if request.resolver_match.url_name == 'resource_create' %}is-active{% endif %}">Shiriki</a>
+        <a href="{% url 'ajira:job_list' %}" class="{% if request.resolver_match.namespace == 'ajira' %}is-active{% endif %}">Ajira</a>
       </nav>
 
       <form class="nav-search" action="{% url 'hub:search' %}" method="get" role="search">
@@ -70,6 +71,7 @@
       {% else %}
       <nav class="nav-links" aria-label="Menyu kuu">
         <a href="#masomo">Masomo</a>
+        <a href="{% url 'ajira:job_list' %}">Ajira</a>
         <a href="#jinsi">Jinsi inavyofanya kazi</a>
         <a href="#kuhusu">Kuhusu</a>
       </nav>
@@ -89,12 +91,15 @@
         <a href="{% url 'hub:dashboard' %}">Dashibodi</a>
         <a href="{% url 'hub:my_resources' %}">Maktaba yangu</a>
         <a href="{% url 'hub:resource_create' %}">Shiriki resource</a>
+        <a href="{% url 'ajira:job_list' %}">Ajira</a>
+        <a href="{% url 'ajira:my_applications' %}">Maombi yangu</a>
         <a href="{% url 'hub:profile' %}">Profile</a>
         <a href="{% url 'hub:unlock' %}">Kushare</a>
         <form method="post" action="{% url 'hub:logout' %}">{% csrf_token %}<button type="submit">Toka</button></form>
       {% else %}
         <a href="{% url 'hub:login' %}">Ingia</a>
         <a href="{% url 'hub:register' %}">Anza bure</a>
+        <a href="{% url 'ajira:job_list' %}">Ajira za walimu</a>
         <a href="#masomo">Masomo</a>
         <a href="#jinsi">Jinsi inavyofanya kazi</a>
       {% endif %}
@@ -129,6 +134,7 @@
         <a href="{% url 'hub:dashboard' %}">Masomo</a>
         <a href="{% url 'hub:search' %}">Tafuta</a>
         <a href="{% url 'hub:resource_create' %}">Shiriki</a>
+        <a href="{% url 'ajira:job_list' %}">Ajira za walimu</a>
         <a href="{% url 'hub:unlock' %}">Kushare na walimu wengine</a>
       </div>
       <div>
@@ -136,6 +142,7 @@
         <a href="{% url 'hub:register' %}">Jiunge bure</a>
         <a href="{% url 'hub:profile' %}">Profile yako</a>
         <a href="{% url 'hub:my_resources' %}">Resources zako</a>
+        <a href="{% url 'ajira:my_applications' %}">Maombi ya ajira</a>
       </div>
       <div>
         <h4>Muunganisho</h4>

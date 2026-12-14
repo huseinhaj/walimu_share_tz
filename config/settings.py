@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.humanize",
     "hub",
+    "ajira",
 ]
 
 MIDDLEWARE = [
@@ -118,6 +119,25 @@ if os.environ.get("DATABASE_URL"):
     DATABASES["default"] = dj_database_url.parse(
         os.environ["DATABASE_URL"], conn_max_age=600
     )
+
+# ---------------------------------------------------------------------------
+# MwalimuConnect (Ajira) — database yake inajitegemea
+# ---------------------------------------------------------------------------
+# App ya `ajira` haitumii database ya WalimuShare. Kwa local ni faili tofauti
+# (ajira.sqlite3); kwenye deployment weka AJIRA_DATABASE_URL yake mwenyewe.
+AJIRA_DB_ALIAS = "ajira"
+DATABASES[AJIRA_DB_ALIAS] = {
+    "ENGINE": "django.db.backends.sqlite3",
+    "NAME": BASE_DIR / "ajira.sqlite3",
+}
+if os.environ.get("AJIRA_DATABASE_URL"):
+    import dj_database_url
+
+    DATABASES[AJIRA_DB_ALIAS] = dj_database_url.parse(
+        os.environ["AJIRA_DATABASE_URL"], conn_max_age=600
+    )
+
+DATABASE_ROUTERS = ["config.routers.AjiraRouter"]
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

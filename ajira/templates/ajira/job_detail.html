@@ -1,0 +1,131 @@
+{% extends "hub/base.html" %}
+{% load static %}
+{% block title %}{{ job.title }} — Ajira | WalimuShare TZ{% endblock %}
+{% block body_class %}ajira-page{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'ajira/ajira.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="shell page-head-inner">
+    <div>
+      <span class="eyebrow">Tangazo la ajira</span>
+      <div class="job-detail-badges">
+        <span class="badge badge-notes">{{ job.subject_name }}</span>
+        {% if job.is_open %}
+        <span class="pill pill-green">Wazi</span>
+        {% elif job.is_expired %}
+        <span class="pill pill-slate">Muda umeisha</span>
+        {% else %}
+        <span class="pill pill-slate">{{ job.get_status_display }}</span>
+        {% endif %}
+        {% if job.is_full %}<span class="pill pill-amber">Kikomo kimefikiwa</span>{% endif %}
+      </div>
+      <h1>{{ job.title }}</h1>
+      <p>{{ job.school_head.school_name }} • {{ job.location_display|default:"Eneo halijatajwa" }}</p>
+    </div>
+    <div class="page-head-actions">
+      <a class="btn btn-ghost" href="{% url 'ajira:job_list' %}">← Matangazo yote</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell job-layout">
+    <div class="job-main">
+      <article class="job-detail-card">
+        <h2>Kuhusu kazi hii</h2>
+        {% if job.description %}
+        <div class="job-prose">{{ job.description|linebreaks }}</div>
+        {% else %}
+        <p class="muted-note">Mkuu wa shule hajaongeza maelezo ya ziada. Tazama mahitaji hapa chini au wasiliana naye.</p>
+        {% endif %}
+
+        <dl class="job-meta-grid">
+          <div><dt>Somo</dt><dd>{% if job.subject_hub_url %}<a href="{{ job.subject_hub_url }}">{{ job.subject_name }}</a>{% else %}{{ job.subject_name }}{% endif %}</dd></div>
+          <div><dt>Madarasa</dt><dd>{{ job.classes|default:"—" }}</dd></div>
+          <div><dt>Mkoa</dt><dd>{{ job.region }}</dd></div>
+          <div><dt>Wilaya</dt><dd>{{ job.district|default:"—" }}</dd></div>
+          <div><dt>Aina ya ajira</dt><dd>{{ job.get_employment_type_display }}</dd></div>
+          <div><dt>Mshahara</dt><dd>{{ job.salary_display }}</dd></div>
+          <div><dt>Tarehe ya kuanza</dt><dd>{{ job.start_date|date:"d M Y"|default:"Kujadiliana" }}</dd></div>
+          <div><dt>Inafungwa</dt><dd>{{ job.expires_on|date:"d M Y" }}</dd></div>
+          <div><dt>Waombaji</dt><dd>{{ job.applicant_count }} / {{ job.max_applicants }}</dd></div>
+        </dl>
+
+        {% if job.requirements %}
+        <h3>Mahitaji / sifa</h3>
+        <div class="job-prose">{{ job.requirements|linebreaks }}</div>
+        {% endif %}
+      </article>
+
+      <article class="job-detail-card job-school-card">
+        <h2>Kuhusu shule</h2>
+        <p><strong>{{ job.school_head.school_name }}</strong></p>
+        <p class="muted-note">{{ job.school_head.get_level_display }} • {{ job.school_head.location_display|default:"Eneo halijatajwa" }}</p>
+        <p class="muted-note">Mkuu wa shule: {{ job.school_head.name }} ({{ job.school_head.title }})</p>
+        <p class="muted-note">Mawasiliano yanatolewa na msimamizi baada ya mkuu kuonyesha nia ya kukuchagua.</p>
+      </article>
+    </div>
+
+    <aside class="job-side">
+      {% if existing and existing.status != 'withdrawn' %}
+      <section class="side-card">
+        <h3 class="side-title">Ombi lako</h3>
+        <p class="muted-note">Ulishawasilisha ombi kwa tangazo hili.</p>
+        <p class="job-status-big">
+          {% if existing.status == 'hired' %}<span class="pill pill-green">Ameajiriwa</span>
+          {% elif existing.status == 'shortlisted' %}<span class="pill pill-amber">Amechaguliwa kwa mahojiano</span>
+          {% elif existing.status == 'rejected' %}<span class="pill pill-red">Hakuchaguliwa</span>
+          {% elif existing.status == 'withdrawn' %}<span class="pill pill-slate">Umeondoa ombi</span>
+          {% else %}<span class="pill pill-slate">Jipya</span>{% endif %}
+        </p>
+        <a class="btn btn-ghost btn-block" href="{% url 'ajira:my_applications' %}">Maombi yangu</a>
+      </section>
+      {% elif job.can_receive_applications %}
+      <section class="side-card job-apply-card">
+        <h3 class="side-title">Tuma ombi lako</h3>
+        {% if user.is_authenticated %}
+        <p class="muted-note">Taarifa zako za profile (jina, simu, mkoa, masomo) zitatumwa kwa mkuu wa shule.</p>
+        {% if profile %}
+        <div class="apply-profile">
+          <strong>{{ profile.full_name }}</strong>
+          <span>{{ profile.location_display }}</span>
+          <span>{{ profile.subjects_taught.all|join:", " }}</span>
+        </div>
+        {% endif %}
+        <form method="post" action="{% url 'ajira:apply_job' job.pk %}" class="apply-form">
+          {% csrf_token %}
+          <div class="field">
+            <label for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+            {{ form.message }}
+          </div>
+          <div class="field">
+            <label class="terms-check">{{ form.confirm }} <span>{{ form.confirm.label }}</span></label>
+            {% if form.confirm.errors %}<div class="field-error">{{ form.confirm.errors }}</div>{% endif %}
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Tuma ombi</button>
+        </form>
+        {% else %}
+        <p class="muted-note">Ingia au jiunge na WalimuShare kwanza ili kutuma ombi.</p>
+        <a class="btn btn-primary btn-block" href="{% url 'hub:login' %}?next={{ request.path|urlencode }}">Ingia kuomba</a>
+        <a class="btn btn-ghost btn-block" href="{% url 'hub:register' %}">Jiunge bure</a>
+        {% endif %}
+      </section>
+      {% else %}
+      <section class="side-card">
+        <h3 class="side-title">Maombi yamefungwa</h3>
+        <p class="muted-note">
+          {% if job.is_expired %}Muda wa tangazo hili umeisha.
+          {% elif job.is_full %}Tangazo limefikia kikomo cha waombaji.
+          {% else %}Tangazo hili halipokei maombi kwa sasa.{% endif %}
+        </p>
+        <a class="btn btn-ghost btn-block" href="{% url 'ajira:job_list' %}">Ona matango mengine</a>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

@@ -1,6 +1,8 @@
 .env
 db.sqlite3
 db.sqlite3-journal
+ajira.sqlite3
+ajira.sqlite3-journal
 media/
 staticfiles/
 .venv/

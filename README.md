@@ -35,6 +35,7 @@ python3 manage.py migrate
 python3 manage.py import_geo
 python3 manage.py seed_subjects
 python3 manage.py seed_demo
+python3 manage.py migrate --database=ajira
 python3 manage.py sync_library --source https://example.org/feed.json --dry-run
 python3 manage.py runserver
 ```
@@ -114,6 +115,56 @@ GOOGLE_API_KEY=...
 
 PDF ya scheme inapatikana kwenye `/resource/<pk>/scheme.pdf`.
 
+## MwalimuConnect — ajira za walimu (database huru)
+
+Sehemu ya **Ajira** ni mfumo wa matangazo ya kazi: mkuu wa shule aandika tangazo,
+walimu waliothibitishwa wanaona na kuomba, mkuu anapata waombaji na kuchagua.
+Imeunganishwa kwenye WalimuShare TZ lakini **ina database yake mwenyewe**.
+
+- App: `ajira/`
+- Database alias: `ajira` (`ajira.sqlite3` kwa local)
+- Production: weka `AJIRA_DATABASE_URL` yake mwenyewe (PostgreSQL inashauriwa).
+  Usiitumie `DATABASE_URL` ya WalimuShare kwa app hii.
+- Router: `config/routers.py` inaelekeza models za `ajira` kwenye database ya `ajira`
+  pekee; models nyingine zinabaki kwenye `default`.
+
+### Hatua za kuandaa database
+
+```bash
+python3 manage.py migrate --database=ajira
+```
+
+Kwenye development, ukibadilisha models za `ajira`:
+
+```bash
+python3 manage.py makemigrations ajira
+python3 manage.py migrate --database=ajira
+```
+
+### Kuongeza mkuu wa shule
+
+Mkuu hajisajili. Msimamizi anamwongeza kwenye admin (`/admin/` → Wakuu wa shule)
+au kwa command, kisha anampatia link ya kipekee:
+
+```bash
+python3 manage.py create_school_head "Neema John" "Shule ya Msingi Mwangaza" "Dodoma" "0755555555" \
+  --district "Mpwapwa" --level primary --base-url https://walimu.example.tz
+```
+
+Link ya mkuu ni `/ajira/shule/<token>/`. Mkuu anaandika matangazo, kuona waombaji
+(wakiwemo simu na barua pepe), na kuweka alama ya mahojiano / kuajiri / kukataa.
+Usimpe link mtu asiyekutuma — mwenye link anaweza kuandika kwa niaba ya shule.
+
+### Upande wa mwalimu
+
+- `/ajira/` — matangazo yaliyo wazi (yanafungwa kwa tarehe na kikomo cha waombaji)
+- `/ajira/<pk>/` — maelezo ya tangazo + fomu ya kuomba (inahitaji kuingia)
+- `/ajira/zangu/` — maombi yake na hali yake
+
+Mwalimu anapoomba, taarifa za `TeacherProfile` (jina, simu, mkoa, masomo, bio)
+huhifadhiwa kama snapshot kwenye database ya `ajira`. Hakuna ForeignKey kati ya
+database mbili.
+
 ## Integration with the existing system
 
 WalimuShare TZ ni project huru. Inaweza kupokea taarifa za mwalimu kutoka mfumo mkuu:
@@ -140,6 +191,9 @@ Endpoints:
 - `GET /api/districts/?region=<id>`
 - `GET /api/schools/?q=<name>&district=<id>`
 
+Ajira (MwalimuConnect) iko chini ya `/ajira/` na inatumia database yake
+(`ajira`) — angalia sehemu ya "MwalimuConnect" hapo juu.
+
 The legacy `.env` is read selectively for AI and bridge keys only. Its `DATABASE_URL` is deliberately not loaded, so this project does not touch the production database by accident. Set `DATABASE_URL` in this project's own `.env` or deployment environment when needed.
 
 ## Deploy kwenye Railway
@@ -147,13 +201,18 @@ The legacy `.env` is read selectively for AI and bridge keys only. Its `DATABASE
 `railway.toml` ipo tayari kwa Railpack: Gunicorn, pre-deploy migrations, collectstatic, na healthcheck `/health/`.
 
 1. Add **PostgreSQL** kwenye project; Railway itaweka `DATABASE_URL`.
-2. Weka env: `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY=<random>`, `ALLOWED_HOSTS=<domain>`, `CSRF_TRUSTED_ORIGINS=https://<domain>`.
-3. Weka AI keys: `OPENROUTER_API_KEY`, `GOOGLE_API_KEY`.
-4. Uploads zinahitaji volume: mount volume kwenye `/data`, kisha weka `WALIMU_MEDIA_ROOT=/data/media`.
-5. Baada ya deploy, endesha seeds mara moja:
+2. Ongeza **PostgreSQL ya pili** kwa ajira, kisha weka `AJIRA_DATABASE_URL` yake.
+   Database hii ni huru kabisa na database ya WalimuShare.
+3. Weka env: `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY=<random>`, `ALLOWED_HOSTS=<domain>`, `CSRF_TRUSTED_ORIGINS=https://<domain>`.
+4. Weka AI keys: `OPENROUTER_API_KEY`, `GOOGLE_API_KEY`.
+5. Uploads zinahitaji volume: mount volume kwenye `/data`, kisha weka `WALIMU_MEDIA_ROOT=/data/media`.
+6. Baada ya deploy, endesha seeds mara moja:
    `railway run python manage.py import_geo`
    `railway run python manage.py seed_subjects`
-6. Usiendeshe `seed_demo` production.
+7. Pre-deploy inaendesha migrations za database zote mbili. Kwa mkono:
+   `railway run python manage.py migrate`
+   `railway run python manage.py migrate --database=ajira`
+8. Usiendeshe `seed_demo` production.
 
 ## Tests
 
@@ -177,6 +236,8 @@ python3 manage.py collectstatic --noinput
 
 ```text
 config/                 Django settings and root URLs
+config/routers.py       Router: app ya ajira -> database yake mwenyewe
+ajira/                  MwalimuConnect: matangazo ya ajira, waombaji, dashibodi ya mkuu
 hub/models.py           Region, District, School, Subject, TeacherProfile, Resource, MarkingScheme
 hub/views.py            Pages, gating, uploads, APIs, bridge
 hub/forms.py            Registration, profile and resource forms
